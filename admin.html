@@ -354,3 +354,165 @@ app.patch('/api/v1/cards/distribute/:cardId', (req, res) => {
 
 app.listen(5000, () => console.log('SCT Beta & Card Services active on port 5000'));
         <div class="fle
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SCTHelpChain - Exchange & Wallet</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-900 text-white font-sans">
+
+    <!-- Auth View -->
+    <div id="auth-section" class="flex min-h-screen items-center justify-center p-4">
+        <div class="bg-gray-800 p-8 rounded-xl w-full max-w-md border border-gray-700">
+            <h2 id="auth-title" class="text-2xl font-bold mb-6 text-indigo-400">Login</h2>
+            
+            <form id="auth-form" class="space-y-4">
+                <input type="text" id="name" placeholder="Full Name" class="hidden w-full p-3 bg-gray-700 rounded border border-gray-600 focus:outline-none">
+                <input type="email" id="email" placeholder="Email" required class="w-full p-3 bg-gray-700 rounded border border-gray-600 focus:outline-none">
+                <input type="password" id="password" placeholder="Password" required class="w-full p-3 bg-gray-700 rounded border border-gray-600 focus:outline-none">
+                
+                <button type="submit" class="w-full py-3 bg-indigo-600 hover:bg-indigo-500 rounded font-bold transition">Submit</button>
+            </form>
+
+            <p class="mt-4 text-sm text-center text-gray-400">
+                <span id="toggle-text">Don't have an account?</span> 
+                <button id="toggle-btn" onclick="toggleAuth()" class="text-indigo-400 underline">Sign Up</button>
+            </p>
+        </div>
+    </div>
+
+    <!-- Main Dashboard (Protected) -->
+    <div id="dashboard-section" class="hidden min-h-screen flex-col">
+        <nav class="bg-gray-800 p-4 border-b border-gray-700 flex justify-between items-center px-8">
+            <span class="text-xl font-bold text-indigo-400">SCTHelpChain Platform</span>
+            <button onclick="logout()" class="px-4 py-2 bg-red-600 hover:bg-red-500 rounded text-sm font-semibold">Logout</button>
+        </nav>
+
+        <main class="p-8 space-y-8 max-w-6xl mx-auto w-full">
+            <!-- Wallet Balances -->
+            <div class="bg-gray-800 p-6 rounded-xl border border-gray-700">
+                <h3 class="text-lg font-bold mb-4">Digital Wallet Balances</h3>
+                <div class="grid grid-cols-3 gap-4 text-center">
+                    <div class="p-4 bg-gray-700 rounded-lg"><p class="text-gray-400">USDT Balance</p><h4 id="bal-usdt" class="text-2xl font-bold">$0.00</h4></div>
+                    <div class="p-4 bg-gray-700 rounded-lg"><p class="text-gray-400">BTC Balance</p><h4 id="bal-btc" class="text-2xl font-bold">0.0000</h4></div>
+                    <div class="p-4 bg-gray-700 rounded-lg"><p class="text-gray-400">ETH Balance</p><h4 id="bal-eth" class="text-2xl font-bold">0.0000</h4></div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                <!-- Deposit / Payment -->
+                <div class="bg-gray-800 p-6 rounded-xl border border-gray-700">
+                    <h3 class="text-lg font-bold mb-4">Deposit Funds</h3>
+                    <div class="space-y-4">
+                        <input type="number" id="dep-amount" placeholder="Amount" class="w-full p-3 bg-gray-700 rounded border border-gray-600">
+                        <select id="dep-curr" class="w-full p-3 bg-gray-700 rounded border border-gray-600">
+                            <option value="USDT">USDT</option>
+                            <option value="BTC">BTC</option>
+                        </select>
+                        <button onclick="deposit()" class="w-full py-3 bg-green-600 hover:bg-green-500 rounded font-bold">Deposit</button>
+                    </div>
+                </div>
+
+                <!-- Crypto Trade Exchange -->
+                <div class="bg-gray-800 p-6 rounded-xl border border-gray-700">
+                    <h3 class="text-lg font-bold mb-4">Instant Exchange (Buy BTC)</h3>
+                    <div class="space-y-4">
+                        <input type="number" id="trade-amount" placeholder="USDT Amount to Exchange" class="w-full p-3 bg-gray-700 rounded border border-gray-600">
+                        <button onclick="trade()" class="w-full py-3 bg-indigo-600 hover:bg-indigo-500 rounded font-bold">Trade USDT -> BTC</button>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        let isSignup = false;
+        let token = localStorage.getItem('token');
+
+        if (token) showDashboard();
+
+        function toggleAuth() {
+            isSignup = !isSignup;
+            document.getElementById('auth-title').innerText = isSignup ? 'Sign Up' : 'Login';
+            document.getElementById('name').classList.toggle('hidden', !isSignup);
+        }
+
+        document.getElementById('auth-form').onsubmit = async (e) => {
+            e.preventDefault();
+            const endpoint = isSignup ? '/api/auth/register' : '/api/auth/login';
+            const body = {
+                email: document.getElementById('email').value,
+                password: document.getElementById('password').value,
+                ...(isSignup && { fullName: document.getElementById('name').value })
+            };
+
+            const res = await fetch(`http://localhost:5000${endpoint}`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(body)
+            });
+            const data = await res.json();
+
+            if (data.token) {
+                localStorage.setItem('token', data.token);
+                showDashboard();
+            } else alert(data.message || data.error);
+        };
+
+        async function fetchBalances() {
+            const res = await fetch('http://localhost:5000/api/wallet/balances', {
+                headers: { 'Authorization': `Bearer ${localStorage.getItem('token')}` }
+            });
+            const data = await res.json();
+            if (data.balances) {
+                document.getElementById('bal-usdt').innerText = '$' + (data.balances.USDT || 0).toFixed(2);
+                document.getElementById('bal-btc').innerText = (data.balances.BTC || 0).toFixed(4);
+                document.getElementById('bal-eth').innerText = (data.balances.ETH || 0).toFixed(4);
+            }
+        }
+
+        async function deposit() {
+            const amount = document.getElementById('dep-amount').value;
+            const currency = document.getElementById('dep-curr').value;
+
+            await fetch('http://localhost:5000/api/payment/deposit', {
+                method: 'POST',
+                headers: { 
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${localStorage.getItem('token')}`
+                },
+                body: JSON.stringify({ amount, currency })
+            });
+            fetchBalances();
+        }
+
+        async function trade() {
+            const amount = document.getElementById('trade-amount').value;
+
+            await fetch('http://localhost:5000/api/exchange/trade', {
+                method: 'POST',
+                headers: { 
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${localStorage.getItem('token')}`
+                },
+                body: JSON.stringify({ fromCurrency: 'USDT', toCurrency: 'BTC', amount, rate: 0.000015 })
+            });
+            fetchBalances();
+        }
+
+        function showDashboard() {
+            document.getElementById('auth-section').classList.add('hidden');
+            document.getElementById('dashboard-section').classList.remove('hidden');
+            fetchBalances();
+        }
+
+        function logout() {
+            localStorage.removeItem('token');
+            location.reload();
+        }
+    </script>
+</body>
+</html>
