@@ -678,6 +678,28 @@ app.listen(5000, () => console.log('SCT Beta & Card Services active on port 5000
     <!-- Error or success message display -->
     <p id="login-msg"></p>
 </div>
+async function registerUser() {
+    const name = document.getElementById('signup-name').value;
+    const email = document.getElementById('signup-email').value;
+    const password = document.getElementById('signup-password').value;
+
+    const response = await fetch('http://localhost:5000/api/signup', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name, email, password })
+    });
+    
+    const data = await response.json();
+    const msgElement = document.getElementById('signup-msg');
+
+    if (response.ok) {
+        msgElement.style.color = 'green';
+        msgElement.innerText = data.message;
+    } else {
+        msgElement.style.color = 'red';
+        msgElement.innerText = data.error;
+    }
+}
 
 </html>
 
