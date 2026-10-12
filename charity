@@ -39,4 +39,37 @@ router.post('/charity/donate', async (req, res) => {
     } catch (err) {
         res.status(500).json({ error: err.message });
     }
+});router.post('/support/ticket', async (req, res) => {
+    const { userId, subject, message } = req.body;
+
+    // Validate input fields
+    if (!userId || !subject || !message) {
+        return res.status(400).json({ error: 'All fields are required' });
+    }
+
+    try {
+        // Verify user existence
+        const user = await User.findById(userId);
+        if (!user) {
+            return res.status(404).json({ error: 'User not found' });
+        }
+
+        // Create and save the support ticket
+        const ticket = new SupportTicket({
+            user: user._id,
+            subject,
+            message,
+            status: 'Open'
+        });
+        await ticket.save();
+
+        res.status(201).json({ 
+            message: 'Support ticket submitted successfully', 
+            ticketId: ticket._id 
+        });
+
+    } catch (err) {
+        res.status(500).json({ error: err.message });
+    }
 });
+
