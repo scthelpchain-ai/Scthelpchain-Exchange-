@@ -200,3 +200,36 @@ const PORT = process.env.PORT || 5000;
 app.listen(PORT, () => {
     console.log(`SCTHelpChain backend server running on port ${PORT}`);
 });
+// F. Customer Sign Up API
+app.api = app.post('/api/signup', async (req, res) => {
+    const { name, email, password } = req.body;
+    
+    if (!name || !email || !password) {
+        return res.status(400).json({ error: 'All fields are required' });
+    }
+
+    try {
+        // Check if user already exists
+        const existingUser = await User.findOne({ email });
+        if (existingUser) {
+            return res.status(400).json({ error: 'Email is already registered' });
+        }
+
+        // Create new user with a starting wallet balance of 100.00 (bonus or empty)
+        const newUser = new User({
+            name,
+            email,
+            password, // Note: In production, remember to hash this using bcrypt!
+            wallet_balance: 100.00 // Giving a starting balance for testing
+        });
+
+        await newUser.save();
+
+        res.status(201).json({ 
+            message: 'Registration successful! You can now log in.',
+            userId: newUser._id 
+        });
+    } catch (err) {
+        res.status(500).json({ error: err.message });
+    }
+});
