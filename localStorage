@@ -1,0 +1,3 @@
+// Inside your frontend login success handler:
+localStorage.setItem('token', data.token);
+localStorage.setItem('userId', data.userId);
