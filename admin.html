@@ -727,7 +727,36 @@ async function registerUser() {
             donationList.appendChild(li);
         });
     }
-}
+}app.post('/api/signup', async (req, res) => {
+    const { name, email, password } = req.body;
+    if (!name || !email || !password) {
+        return res.status(400).json({ error: 'All fields are required' });
+    }
+
+    try {
+        const existingUser = await User.findOne({ email });
+        if (existingUser) {
+            return res.status(400).json({ error: 'Email is already registered' });
+        }
+
+        // Hash the password securely
+        const salt = await bcrypt.genSalt(10);
+        const hashedPassword = await bcrypt.hash(password, salt);
+
+        const newUser = new User({
+            name,
+            email,
+            password: hashedPassword,
+            wallet_balance: 100.00 // Starting test balance
+        });
+
+        await newUser.save();
+        res.status(201).json({ message: 'Registration successful! You can now log in.' });
+    } catch (err) {
+        res.status(500).json({ error: err.message });
+    }
+});
+
 
 
 
