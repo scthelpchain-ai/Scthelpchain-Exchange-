@@ -1,0 +1,42 @@
+// Charity Donation Schema (models.js এর সাথে যুক্ত করুন)
+const charitySchema = new mongoose.Schema({
+    user: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
+    causeName: { type: String, required: true }, // যেমন: "AI Madrasah Development" বা "General Charity"
+    amount: { type: Number, required: true },
+    createdAt: { type: Date, default: Date.now }
+});
+const CharityDonation = mongoose.model('CharityDonation', charitySchema);
+
+// Charity Donation API (routes.js এর সাথে যুক্ত করুন)
+router.post('/charity/donate', async (req, res) => {
+    const { userId, causeName, amount } = req.body;
+
+    if (amount <= 0) {
+        return res.status(400).json({ error: 'Invalid donation amount' });
+    }
+
+    try {
+        const user = await User.findById(userId);
+        if (!user) return res.status(404).json({ error: 'User not found' });
+
+        if (user.wallet_balance < amount) {
+            return res.status(400).json({ error: 'Insufficient wallet balance for donation' });
+        }
+
+        // Deduct from user wallet
+        user.wallet_balance -= Number(amount);
+        await user.save();
+
+        // Save donation record
+        const donation = new CharityDonation({
+            user: user._id,
+            causeName,
+            amount
+        });
+        await donation.save();
+
+        res.json({ message: 'Thank you for your generous donation!', newBalance: user.wallet_balance });
+    } catch (err) {
+        res.status(500).json({ error: err.message });
+    }
+});
