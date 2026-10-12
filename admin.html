@@ -662,7 +662,23 @@ app.listen(5000, () => console.log('SCT Beta & Card Services active on port 5000
         // Initialize lists upon active interface entry
         loadOfflineStudents();
     </script>
-</body>
+</body><!-- Customer Login Section -->
+<div id="login-section" class="section">
+    <h3>Customer Login</h3>
+    
+    <!-- Email input field -->
+    <input type="email" id="login-email" placeholder="Enter Email" value="test@scthelpchain.com">
+    
+    <!-- Password input field -->
+    <input type="password" id="login-password" placeholder="Enter Password" value="123456">
+    
+    <!-- THIS IS THE LOGIN BUTTON -->
+    <button onclick="loginUser()">Login</button>
+    
+    <!-- Error or success message display -->
+    <p id="login-msg"></p>
+</div>
+
 </html>
 
 
