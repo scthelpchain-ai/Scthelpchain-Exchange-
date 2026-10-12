@@ -252,5 +252,9 @@ app.get('/api/history/:userId', async (req, res) => {
     } catch (err) {
         res.status(500).json({ error: err.message });
     }
-});
+});const bcrypt = require('bcryptjs');
+const jwt = require('jsonwebtoken');
+
+const JWT_SECRET = 'scthelpchain_super_secret_key'; // In production, use process.env.JWT_SECRET
+
 
