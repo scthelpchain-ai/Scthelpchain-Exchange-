@@ -31,3 +31,55 @@ const ticketSchema = new mongoose.Schema({
 const SupportTicket = mongoose.model('SupportTicket', ticketSchema);
 
 module.exports = { User, Transaction, SupportTicket };
+router.post('/wallet/transfer', async (req, res) => {
+    const { senderId, receiverEmail, amount } = req.body;
+
+    // Validate transfer amount
+    if (!amount || amount <= 0) {
+        return res.status(400).json({ error: 'Invalid transfer amount' });
+    }
+
+    try {
+        const sender = await User.findById(senderId);
+        const receiver = await User.findOne({ email: receiverEmail });
+
+        // Check if receiver exists
+        if (!receiver) {
+            return res.status(404).json({ error: 'Receiver not found' });
+        }
+
+        // Prevent sending money to oneself
+        if (sender._id.toString() === receiver._id.toString()) {
+            return res.status(400).json({ error: 'Cannot send money to your own wallet' });
+        }
+
+        // Check if sender has enough balance
+        if (sender.wallet_balance < Number(amount)) {
+            return res.status(400).json({ error: 'Insufficient wallet balance' });
+        }
+
+        // Perform balance update
+        sender.wallet_balance -= Number(amount);
+        receiver.wallet_balance += Number(amount);
+
+        await sender.save();
+        await receiver.save();
+
+        // Save transaction log
+        const transaction = new Transaction({
+            sender: sender._id,
+            receiver: receiver._id,
+            amount: Number(amount),
+            status: 'success'
+        });
+        await transaction.save();
+
+        res.json({ 
+            message: 'Transfer successful', 
+            newBalance: sender.wallet_balance 
+        });
+
+    } catch (err) {
+        res.status(500).json({ error: err.message });
+    }
+});
