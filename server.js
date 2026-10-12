@@ -232,4 +232,25 @@ app.api = app.post('/api/signup', async (req, res) => {
     } catch (err) {
         res.status(500).json({ error: err.message });
     }
+});// G. Get User Transaction & Donation History API
+app.get('/api/history/:userId', async (req, res) => {
+    try {
+        const userId = req.params.userId;
+
+        // Fetch wallet transfers where the user is either sender or receiver
+        const transfers = await Transaction.find({ 
+            $or: [{ sender: userId }, { receiver: userId }] 
+        }).sort({ createdAt: -1 });
+
+        // Fetch charity donations made by the user
+        const donations = await CharityDonation.find({ user: userId }).sort({ createdAt: -1 });
+
+        res.json({ 
+            transfers, 
+            donations 
+        });
+    } catch (err) {
+        res.status(500).json({ error: err.message });
+    }
 });
+
