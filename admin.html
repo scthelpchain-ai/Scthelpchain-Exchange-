@@ -701,7 +701,34 @@ async function registerUser() {
     }
 }
 
-</html>
+</html>async function loadHistory() {
+    const userId = localStorage.getItem('userId'); // Assuming you store userId on login
+    if (!userId) return;
+
+    const response = await fetch(`http://localhost:5000/api/history/${userId}`);
+    const data = await response.json();
+
+    if (response.ok) {
+        // Populate Transfers
+        const transferList = document.getElementById('transfer-list');
+        transferList.innerHTML = '';
+        data.transfers.forEach(t => {
+            const li = document.createElement('li');
+            li.innerText = `Amount: $${t.amount} | Status: ${t.status} | Date: ${new Date(t.createdAt).toLocaleString()}`;
+            transferList.appendChild(li);
+        });
+
+        // Populate Donations
+        const donationList = document.getElementById('donation-list');
+        donationList.innerHTML = '';
+        data.donations.forEach(d => {
+            const li = document.createElement('li');
+            li.innerText = `Cause: ${d.causeName} | Amount: $${d.amount} | Date: ${new Date(d.createdAt).toLocaleString()}`;
+            donationList.appendChild(li);
+        });
+    }
+}
+
 
 
 </body>
