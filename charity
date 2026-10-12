@@ -111,5 +111,32 @@ router.post('/charity/donate', async (req, res) => {
         res.status(500).json({ error: err.message });
     }
 });
+app.post('/api/login', async (req, res) => {
+    const { email, password } = req.body;
+    try {
+        const user = await User.findOne({ email });
+        if (!user) {
+            return res.status(401).json({ error: 'Wrong email or password' });
+        }
+
+        // Compare submitted password with the hashed password
+        const isMatch = await bcrypt.compare(password, user.password);
+        if (!isMatch) {
+            return res.status(401).json({ error: 'Wrong email or password' });
+        }
+
+        // Generate a secure JWT token valid for 2 hours
+        const token = jwt.sign({ userId: user._id }, JWT_SECRET, { expiresIn: '2h' });
+
+        res.json({ 
+            message: 'Login successful', 
+            token, 
+            userId: user._id, 
+            balance: user.wallet_balance 
+        });
+    } catch (err) {
+        res.status(500).json({ error: err.message });
+    }
+});
 
 
