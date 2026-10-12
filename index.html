@@ -1462,7 +1462,201 @@
     }
 </script>
 
+</body><!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SCTHelpChain - Global Exchange & Wallet</title>
+    <!-- Internal CSS styling for clean and responsive user interface layout -->
+    <style>
+        body { font-family: Arial, sans-serif; background: #f4f7f6; margin: 0; padding: 20px; }
+        .container { max-width: 600px; margin: auto; background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+        .section { margin-bottom: 20px; padding: 15px; border: 1px solid #ddd; border-radius: 5px; }
+        input, button { width: 100%; padding: 10px; margin: 5px 0 15px 0; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box; }
+        button { background: #007bff; color: white; border: none; cursor: pointer; }
+        button:hover { background: #0056b3; }
+        .hidden { display: none; }
+        .success { color: green; }
+        .error { color: red; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>SCTHelpChain Digital Exchange Dashboard</h2>
+
+    <!-- ========================================== -->
+    <!-- SECTION 1: Customer Login Form            -->
+    <!-- ========================================== -->
+    <div id="login-section" class="section">
+        <h3>Customer Login</h3>
+        <!-- Input field for user email -->
+        <input type="email" id="login-email" placeholder="Enter Email" value="test@scthelpchain.com">
+        <!-- Input field for user password -->
+        <input type="password" id="login-password" placeholder="Enter Password" value="123456">
+        <!-- Trigger login function on click -->
+        <button onclick="loginUser()">Login</button>
+        <!-- Message display area for login errors or success -->
+        <p id="login-msg"></p>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- SECTION 2: Main Dashboard (Initially Hidden)-->
+    <!-- ========================================== -->
+    <div id="dashboard-section" class="section hidden">
+        <h3>Welcome to Your Wallet</h3>
+        <!-- Displays current balance fetched from the backend -->
+        <p><strong>Balance:</strong> $<span id="user-balance">0.00</span></p>
+        <!-- Button to manually refresh wallet balance -->
+        <button onclick="fetchBalance()">Refresh Balance</button>
+
+        <hr>
+
+        <!-- SUB-SECTION: Wallet-to-Wallet Transfer -->
+        <h4>Wallet-to-Wallet Transfer</h4>
+        <!-- Receiver's account email address -->
+        <input type="email" id="receiver-email" placeholder="Receiver Email">
+        <!-- Transfer amount in currency units -->
+        <input type="number" id="transfer-amount" placeholder="Amount ($)">
+        <!-- Trigger transfer function -->
+        <button onclick="transferMoney()">Send Money</button>
+        <!-- Feedback message area for transfers -->
+        <p id="transfer-msg"></p>
+
+        <hr>
+
+        <!-- SUB-SECTION: Customer Service Support Ticket -->
+        <h4>Customer Service Support Ticket</h4>
+        <!-- Issue subject title -->
+        <input type="text" id="ticket-subject" placeholder="Subject">
+        <!-- Detailed explanation of user's issue -->
+        <input type="text" id="ticket-message" placeholder="Describe your issue">
+        <!-- Trigger ticket submission function -->
+        <button onclick="submitTicket()">Submit Ticket</button>
+        <!-- Feedback message area for support tickets -->
+        <p id="ticket-msg"></p>
+    </div>
+</div>
+
+<!-- ========================================== -->
+<!-- FRONTEND JAVASCRIPT LOGIC & API CALLS      -->
+<!-- ========================================== -->
+<script>
+    // Base URL configuration for backend APIs
+    const API_URL = 'http://localhost:5000/api';
+    
+    // Global variable to store logged-in user's unique ID
+    let currentUserId = null;
+
+    // Function 1: Handles user authentication / login request
+    async function loginUser() {
+        const email = document.getElementById('login-email').value;
+        const password = document.getElementById('login-password').value;
+        const msg = document.getElementById('login-msg');
+
+        try {
+            // Sending POST request to backend login route
+            const response = await fetch(`${API_URL}/login`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ email, password })
+            });
+            const data = await response.json();
+
+            // If credentials are valid, store ID, update balance, and switch views
+            if (response.ok) {
+                currentUserId = data.userId;
+                document.getElementById('user-balance').innerText = data.balance;
+                document.getElementById('login-section').classList.add('hidden');
+                document.getElementById('dashboard-section').classList.remove('hidden');
+            } else {
+                // Show error message if login fails
+                msg.className = 'error';
+                msg.innerText = data.error;
+            }
+        } catch (err) {
+            msg.className = 'error';
+            msg.innerText = 'Server connection failed!';
+        }
+    }
+
+    // Function 2: Fetches latest wallet balance from the server
+    async function fetchBalance() {
+        if (!currentUserId) return; // Exit if user is not logged in
+        try {
+            const response = await fetch(`${API_URL}/wallet/${currentUserId}`);
+            const data = await response.json();
+            if (response.ok) {
+                document.getElementById('user-balance').innerText = data.balance;
+            }
+        } catch (err) {
+            console.error('Error fetching balance');
+        }
+    }
+
+    // Function 3: Handles wallet-to-wallet funds transfer (Send & Receive)
+    async function transferMoney() {
+        const receiverEmail = document.getElementById('receiver-email').value;
+        const amount = document.getElementById('transfer-amount').value;
+        const msg = document.getElementById('transfer-msg');
+
+        try {
+            // Sending transfer request payload to backend
+            const response = await fetch(`${API_URL}/wallet/transfer`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ senderId: currentUserId, receiverEmail, amount })
+            });
+            const data = await response.json();
+
+            if (response.ok) {
+                // Show success feedback and update local displayed balance
+                msg.className = 'success';
+                msg.innerText = data.message;
+                document.getElementById('user-balance').innerText = data.newBalance;
+            } else {
+                // Display error message (e.g., insufficient funds, user not found)
+                msg.className = 'error';
+                msg.innerText = data.error;
+            }
+        } catch (err) {
+            msg.className = 'error';
+            msg.innerText = 'Transfer failed!';
+        }
+    }
+
+    // Function 4: Submits a customer support ticket to the backend system
+    async function submitTicket() {
+        const subject = document.getElementById('ticket-subject').value;
+        const message = document.getElementById('ticket-message').value;
+        const msg = document.getElementById('ticket-msg');
+
+        try {
+            const response = await fetch(`${API_URL}/support/ticket`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ userId: currentUserId, subject, message })
+            });
+            const data = await response.json();
+
+            if (response.ok) {
+                msg.className = 'success';
+                msg.innerText = data.message;
+            } else {
+                msg.className = 'error';
+                msg.innerText = data.error;
+            }
+        } catch (err) {
+            msg.className = 'error';
+            msg.innerText = 'Failed to submit ticket!';
+        }
+    }
+</script>
+
 </body>
+</html>
+
 </html>
 
 
