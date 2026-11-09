@@ -1953,6 +1953,100 @@ window.onload = function() {
     }
 };
 </script>
+<!-- ========================================== -->
+<!-- HELPCHAIN GLOBAL EXCHANGE - ALL IN ONE BOX -->
+<!-- ========================================== -->
+
+<div id="helpchain-widget-system" style="font-family: Arial, sans-serif; max-width: 500px; margin: 30px auto; padding: 25px; background: #fdfdfd; border: 2px solid #e0e0e0; border-radius: 12px; box-shadow: 0 4px 10px rgba(0,0,0,0.05);">
+
+    <h2 style="text-align: center; color: #333; margin-bottom: 20px;">HelpChain Global Exchange Portal</h2>
+
+    <!-- 1. User Login Section -->
+    <div id="auth-section" style="background: #fff; padding: 15px; border: 1px solid #ddd; border-radius: 8px; margin-bottom: 20px;">
+        <h4 style="margin-top: 0; color: #007bff;">User Login</h4>
+        <form id="inlineLoginForm" onsubmit="handleInlineLogin(event)">
+            <input type="email" id="userEmailInput" placeholder="Enter Student/User Email" required style="width: 100%; padding: 8px; margin-bottom: 10px; box-sizing: border-box; border: 1px solid #ccc; border-radius: 4px;">
+            <input type="password" id="userPassInput" placeholder="Password" required style="width: 100%; padding: 8px; margin-bottom: 10px; box-sizing: border-box; border: 1px solid #ccc; border-radius: 4px;">
+            <button type="submit" style="width: 100%; background: #007bff; color: white; padding: 10px; border: none; border-radius: 4px; cursor: pointer; font-weight: bold;">Login</button>
+        </form>
+        <p id="loginStatusMsg" style="font-size: 13px; margin-top: 8px; text-align: center; font-weight: bold;"></p>
+    </div>
+
+    <!-- 2. Token Balance & Digital Display -->
+    <div id="balance-section" style="background: #1e1e2f; color: #fff; padding: 15px; border-radius: 8px; text-align: center; margin-bottom: 20px;">
+        <h4 style="margin: 0; color: #aaa; font-size: 14px;">My Platform Token Balance</h4>
+        <div id="tokenDisplay" style="color: #00ffcc; font-size: 30px; font-weight: bold; margin: 8px 0;">0.00 HCT</div>
+        <div style="font-size: 12px; color: #ccc;">Liquidity Value: <span id="usdtValue" style="color: #f3ba2f; font-weight: bold;">$0.00 USDT</span></div>
+    </div>
+
+    <!-- 3. Crypto (USDT) Payment Gateway -->
+    <div id="crypto-section" style="background: #fff; padding: 15px; border: 1px solid #ddd; border-radius: 8px;">
+        <h4 style="margin-top: 0; color: #f3ba2f;">Crypto Deposit / USDT (TRC20)</h4>
+        <p style="font-size: 13px; color: #666;">Convert balance or add liquidity quickly for Madrasah Support.</p>
+        
+        <input type="number" id="usdtInputAmount" placeholder="Enter USDT Amount (e.g., 20)" style="width: 100%; padding: 8px; margin-bottom: 10px; box-sizing: border-box; border: 1px solid #ccc; border-radius: 4px;">
+        
+        <button onclick="generateCryptoPayment()" style="width: 100%; background: #f3ba2f; color: #000; padding: 10px; border: none; font-weight: bold; cursor: pointer; border-radius: 4px;">
+            Generate Payment Address
+        </button>
+        
+        <div id="paymentDetailsBox" style="margin-top: 12px; font-size: 13px; display: none; background: #f1f1f1; padding: 10px; border-radius: 4px; word-break: break-all;">
+            <!-- Payment info will appear here -->
+        </div>
+    </div>
+
+</div>
+
+<!-- JavaScript Logic -->
+<script>
+// 1. Handle Login Function
+function handleInlineLogin(event) {
+    event.preventDefault();
+    let email = document.getElementById('userEmailInput').value;
+    
+    localStorage.setItem('helpchain_logged_user', email);
+    let msgBox = document.getElementById('loginStatusMsg');
+    msgBox.style.color = "green";
+    msgBox.innerText = "Welcome back, " + email + "!";
+    
+    updateTokenBalanceData(250.00); 
+}
+
+// 2. Update Token & USDT Balance
+function updateTokenBalanceData(amount) {
+    let rate = 0.5; // Token to USDT exchange rate
+    document.getElementById('tokenDisplay').innerText = amount.toFixed(2) + " HCT";
+    document.getElementById('usdtValue').innerText = "$" + (amount * rate).toFixed(2) + " USDT";
+}
+
+// 3. Generate Crypto Payment Address
+function generateCryptoPayment() {
+    let amt = document.getElementById('usdtInputAmount').value;
+    let box = document.getElementById('paymentDetailsBox');
+    
+    if(!amt || amt <= 0) {
+        alert("Please enter a valid amount first!");
+        return;
+    }
+    
+    let officialWallet = "YOUR_USDT_TRC20_WALLET_ADDRESS"; // Put your official USDT TRC20 wallet address here
+    
+    box.style.display = "block";
+    box.innerHTML = `Send <strong>${amt} USDT (TRC20)</strong> to: <br>
+                     <code style="background:#ddd; padding:2px 4px; display:inline-block; margin-top:4px;">${officialWallet}</code><br>
+                     <span style="color:red; font-size:11px;">After transfer, notify admin with your TXID.</span>`;
+}
+
+// Check session on page load
+window.onload = function() {
+    let savedUser = localStorage.getItem('helpchain_logged_user');
+    if(savedUser) {
+        document.getElementById('loginStatusMsg').style.color = "green";
+        document.getElementById('loginStatusMsg').innerText = "Logged in as: " + savedUser;
+        updateTokenBalanceData(150.50); // Default demo balance
+    }
+};
+</script>
 
 
 </html>
