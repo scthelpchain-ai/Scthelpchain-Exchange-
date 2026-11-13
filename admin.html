@@ -856,3 +856,564 @@ window.onload = function() {
 };
 </script>
 
+
+<!-- =====================================================
+ SCT HELPCHAIN - ULTIMATE ADMIN MASTER DASHBOARD
+ Frontend module. Requires a protected backend API.
+ Paste before the closing </body> tag.
+===================================================== -->
+
+<style>
+#sct-admin {
+  font-family: Arial, sans-serif;
+  color: #e8eef7;
+  background: #101827;
+  padding: 20px;
+  border-radius: 14px;
+  margin: 20px auto;
+  max-width: 1400px;
+}
+#sct-admin * { box-sizing: border-box; }
+#sct-admin h1, #sct-admin h2, #sct-admin h3 { color: #fff; }
+#sct-admin .admin-header {
+  background: linear-gradient(120deg,#123b34,#172b49);
+  padding: 22px;
+  border-radius: 12px;
+  margin-bottom: 18px;
+}
+#sct-admin .admin-header p { color: #c7d6e8; }
+#sct-admin .admin-layout {
+  display: grid;
+  grid-template-columns: 230px minmax(0,1fr);
+  gap: 16px;
+}
+#sct-admin .admin-nav {
+  background: #1a2638;
+  padding: 12px;
+  border-radius: 12px;
+}
+#sct-admin button, #sct-admin input,
+#sct-admin select, #sct-admin textarea {
+  font: inherit;
+}
+#sct-admin .nav-btn {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 12px;
+  border: 0;
+  border-radius: 7px;
+  color: #e8eef7;
+  background: transparent;
+  cursor: pointer;
+  margin-bottom: 5px;
+}
+#sct-admin .nav-btn:hover,
+#sct-admin .nav-btn.active { background: #176b58; }
+#sct-admin .admin-content {
+  background: #1a2638;
+  padding: 20px;
+  border-radius: 12px;
+  min-width: 0;
+}
+#sct-admin .admin-page { display: none; }
+#sct-admin .admin-page.active { display: block; }
+#sct-admin .admin-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit,minmax(155px,1fr));
+  gap: 12px;
+}
+#sct-admin .admin-card {
+  background: #26364c;
+  padding: 17px;
+  border-radius: 10px;
+  border: 1px solid #35465e;
+}
+#sct-admin .admin-card strong {
+  display: block;
+  font-size: 25px;
+  margin-top: 9px;
+  color: #66e0b5;
+}
+#sct-admin .admin-muted { color: #aab9cc; }
+#sct-admin .admin-field {
+  display: block;
+  width: 100%;
+  padding: 11px;
+  margin: 8px 0 14px;
+  border: 1px solid #52647c;
+  border-radius: 7px;
+  background: #101827;
+  color: white;
+}
+#sct-admin .admin-action {
+  background: #16785e;
+  color: white;
+  border: 0;
+  border-radius: 7px;
+  padding: 11px 16px;
+  cursor: pointer;
+  margin: 4px 4px 4px 0;
+}
+#sct-admin .admin-action.secondary { background: #34465f; }
+#sct-admin .admin-table-wrap { overflow-x: auto; }
+#sct-admin table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 480px;
+}
+#sct-admin th, #sct-admin td {
+  padding: 11px;
+  border-bottom: 1px solid #39495e;
+  text-align: left;
+}
+#sct-admin th { color: #70dcb7; }
+#sct-admin .admin-notice {
+  background: #3a3020;
+  color: #ffe1a5;
+  padding: 12px;
+  border-radius: 8px;
+  margin: 12px 0;
+  line-height: 1.5;
+}
+#sct-admin .admin-status {
+  color: #a9e8cb;
+  margin-top: 10px;
+  white-space: pre-wrap;
+}
+#sct-admin .admin-footer {
+  text-align: center;
+  color: #aab9cc;
+  padding: 18px 5px 5px;
+}
+@media(max-width:700px) {
+  #sct-admin { padding: 10px; }
+  #sct-admin .admin-layout { grid-template-columns: 1fr; }
+  #sct-admin .admin-nav {
+    display: grid;
+    grid-template-columns: repeat(2,minmax(0,1fr));
+    gap: 4px;
+  }
+  #sct-admin .nav-btn { font-size: 13px; }
+  #sct-admin .admin-content { padding: 13px; }
+}
+</style>
+
+<section id="sct-admin">
+
+  <header class="admin-header">
+    <h1>SCT HelpChain</h1>
+    <h2>Ultimate Admin Control Center</h2>
+    <p>International Digital Exchange & AI Madrasa</p>
+    <p id="sct-admin-connection">Checking administrator session...</p>
+  </header>
+
+  <div class="admin-notice">
+    Security notice: This dashboard must be connected to a
+    server-protected administrator account. Hiding this page
+    or using JavaScript alone does not secure admin access.
+  </div>
+
+  <div class="admin-layout">
+
+    <nav class="admin-nav" aria-label="Admin navigation">
+      <button class="nav-btn active" data-page="overview">Dashboard</button>
+      <button class="nav-btn" data-page="students">Students</button>
+      <button class="nav-btn" data-page="madrasa">AI Madrasa</button>
+      <button class="nav-btn" data-page="lessons">Learning Content</button>
+      <button class="nav-btn" data-page="charity">Charity</button>
+      <button class="nav-btn" data-page="support">Customer Support</button>
+      <button class="nav-btn" data-page="exchange">Digital Exchange</button>
+      <button class="nav-btn" data-page="tokens">Token Information</button>
+      <button class="nav-btn" data-page="settings">Website Settings</button>
+      <button class="nav-btn" data-page="activity">Activity Log</button>
+    </nav>
+
+    <main class="admin-content">
+
+      <!-- OVERVIEW -->
+      <section class="admin-page active" id="page-overview">
+        <h2>Admin Overview</h2>
+        <p class="admin-muted">Project management summary</p>
+        <div class="admin-cards">
+          <div class="admin-card">Students<strong id="stat-students">—</strong></div>
+          <div class="admin-card">Courses<strong id="stat-courses">—</strong></div>
+          <div class="admin-card">Support Tickets<strong id="stat-support">—</strong></div>
+          <div class="admin-card">Charity Records<strong id="stat-charity">—</strong></div>
+        </div>
+        <h3>System Information</h3>
+        <p id="system-summary" class="admin-muted">
+          Waiting for secure backend connection.
+        </p>
+        <button class="admin-action" id="refresh-dashboard">Refresh Dashboard</button>
+      </section>
+
+      <!-- STUDENTS -->
+      <section class="admin-page" id="page-students">
+        <h2>Student Management</h2>
+        <p>Manage student registration through the protected API.</p>
+        <input class="admin-field" id="student-search"
+          placeholder="Search student name or email">
+        <button class="admin-action" id="load-students">Load Students</button>
+        <div class="admin-table-wrap">
+          <table>
+            <thead><tr><th>Name</th><th>Email</th><th>Course</th><th>Status</th></tr></thead>
+            <tbody id="students-table">
+              <tr><td colspan="4">No student records loaded.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- MADRASA -->
+      <section class="admin-page" id="page-madrasa">
+        <h2>AI Madrasa Management</h2>
+        <p>Global Islamic learning administration.</p>
+        <div class="admin-cards">
+          <div class="admin-card">Arabic Beginner<strong>Alif - Ba</strong></div>
+          <div class="admin-card">Qur'an Learning<strong>Qur'an</strong></div>
+          <div class="admin-card">Hadith Studies<strong>Hadith</strong></div>
+          <div class="admin-card">Tajweed & Makhraj<strong>Recitation</strong></div>
+          <div class="admin-card">Hifz-ul-Qur'an<strong>Memorization</strong></div>
+          <div class="admin-card">Translation<strong>Meaning</strong></div>
+        </div>
+        <h3>Languages</h3>
+        <p>বাংলা | العربية | English | Other supported languages</p>
+        <p class="admin-muted">Connect course management to your backend to publish lessons and manage enrollments.</p>
+      </section>
+
+      <!-- LESSONS -->
+      <section class="admin-page" id="page-lessons">
+        <h2>Learning Content</h2>
+        <label for="lesson-title">Lesson title</label>
+        <input class="admin-field" id="lesson-title" placeholder="Enter lesson title">
+        <label for="lesson-subject">Subject</label>
+        <select class="admin-field" id="lesson-subject">
+          <option>Arabic</option>
+          <option>Qur'an</option>
+          <option>Hadith</option>
+          <option>Tajweed</option>
+          <option>Hifz</option>
+          <option>Translation</option>
+        </select>
+        <label for="lesson-description">Lesson description</label>
+        <textarea class="admin-field" id="lesson-description"
+          rows="4" placeholder="Write lesson details"></textarea>
+        <button class="admin-action" id="save-lesson">Submit Lesson</button>
+        <p class="admin-muted">Lesson publishing requires a protected backend endpoint.</p>
+      </section>
+
+      <!-- CHARITY -->
+      <section class="admin-page" id="page-charity">
+        <h2>Charity Management</h2>
+        <p>Humanitarian project records and assistance requests.</p>
+        <label for="charity-title">Project name</label>
+        <input class="admin-field" id="charity-title"
+          placeholder="Charity project name">
+        <label for="charity-description">Project description</label>
+        <textarea class="admin-field" id="charity-description"
+          rows="4" placeholder="Describe the humanitarian project"></textarea>
+        <button class="admin-action" id="save-charity">Submit Project</button>
+        <div id="charity-records" class="admin-muted">
+          Charity records will appear after backend connection.
+        </div>
+      </section>
+
+      <!-- SUPPORT -->
+      <section class="admin-page" id="page-support">
+        <h2>Customer Support Center</h2>
+        <p>Review support requests submitted by students and visitors.</p>
+        <button class="admin-action" id="load-support">Load Support Tickets</button>
+        <div class="admin-table-wrap">
+          <table>
+            <thead><tr><th>Ticket</th><th>Subject</th><th>Status</th></tr></thead>
+            <tbody id="support-table">
+              <tr><td colspan="3">No tickets loaded.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- EXCHANGE -->
+      <section class="admin-page" id="page-exchange">
+        <h2>Digital Exchange Overview</h2>
+        <p>Administrative information for the SCT HelpChain exchange concept.</p>
+        <div class="admin-notice">
+          This section is an information dashboard only. It does not
+          execute trades, transfers, deposits, withdrawals or payments.
+        </div>
+        <div class="admin-cards">
+          <div class="admin-card">Exchange Status<strong>Review</strong></div>
+          <div class="admin-card">Payment Gateway<strong>Not Connected</strong></div>
+          <div class="admin-card">Wallet Integration<strong>Not Connected</strong></div>
+        </div>
+        <p class="admin-muted">
+          Any future financial service requires verified providers,
+          appropriate legal review and independent security testing.
+        </p>
+      </section>
+
+      <!-- TOKENS -->
+      <section class="admin-page" id="page-tokens">
+        <h2>Project Token Information</h2>
+        <div class="admin-table-wrap">
+          <table>
+            <thead><tr><th>Label</th><th>Project information</th></tr></thead>
+            <tbody>
+              <tr><td>ANT</td><td>Project token label</td></tr>
+              <tr><td>SCT</td><td>Project token label</td></tr>
+              <tr><td>LYT</td><td>Project token label</td></tr>
+              <tr><td>CID</td><td>Project token label</td></tr>
+              <tr><td>SRM</td><td>Project token label</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="admin-muted">
+          These labels do not indicate that a token is issued, listed,
+          backed by assets or available for trading.
+        </p>
+      </section>
+
+      <!-- SETTINGS -->
+      <section class="admin-page" id="page-settings">
+        <h2>Website Settings</h2>
+        <label for="site-name">Website name</label>
+        <input class="admin-field" id="site-name"
+          value="SCT HelpChain">
+        <label for="site-tagline">Website tagline</label>
+        <input class="admin-field" id="site-tagline"
+          value="Empowering Faith with Web3 Technology">
+        <label for="site-email">Public contact email</label>
+        <input class="admin-field" id="site-email"
+          type="email" placeholder="Enter verified public email">
+        <button class="admin-action" id="save-settings">Save Settings</button>
+        <p class="admin-muted">
+          Saving changes requires an authenticated backend.
+        </p>
+      </section>
+
+      <!-- ACTIVITY -->
+      <section class="admin-page" id="page-activity">
+        <h2>Admin Activity Log</h2>
+        <p class="admin-muted">
+          Security events should be recorded on the server, not only
+          in the browser.
+        </p>
+        <button class="admin-action" id="load-activity">Load Activity Log</button>
+        <div id="activity-list">No activity records loaded.</div>
+      </section>
+
+      <p id="admin-message" class="admin-status" role="status"></p>
+
+    </main>
+  </div>
+
+  <footer class="admin-footer">
+    SCT HelpChain | International Digital Exchange & AI Madrasa
+  </footer>
+</section>
+
+<script>
+(() => {
+  "use strict";
+
+  const root = document.getElementById("sct-admin");
+  if (!root || root.dataset.initialized === "yes") return;
+  root.dataset.initialized = "yes";
+
+  /*
+    Set this to your real HTTPS backend API base URL.
+    Example: https://your-domain.com/api
+    Do not put secret API keys in this file.
+  */
+  const API_BASE = "/api";
+
+  const message = (text) => {
+    root.querySelector("#admin-message").textContent = text;
+  };
+
+  async function api(path, options = {}) {
+    const response = await fetch(API_BASE + path, {
+      ...options,
+      credentials: "same-origin",
+      headers: {
+        "Content-Type": "application/json",
+        ...(options.headers || {})
+      }
+    });
+
+    if (response.status === 401 || response.status === 403) {
+      throw new Error("Administrator authentication required.");
+    }
+
+    if (!response.ok) {
+      throw new Error("Server request failed: " + response.status);
+    }
+
+    if (response.status === 204) return null;
+    return response.json();
+  }
+
+  function escapeHTML(value) {
+    return String(value ?? "").replace(/[&<>"']/g, char => ({
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&#39;"
+    })[char]);
+  }
+
+  function showRows(target, rows, columns) {
+    const body = root.querySelector(target);
+    if (!Array.isArray(rows) || rows.length === 0) {
+      body.innerHTML = `<tr><td colspan="${columns.length}">No records found.</td></tr>`;
+      return;
+    }
+
+    body.innerHTML = rows.map(row =>
+      "<tr>" + columns.map(key =>
+        "<td>" + escapeHTML(row[key]) + "</td>"
+      ).join("") + "</tr>"
+    ).join("");
+  }
+
+  async function loadOverview() {
+    const data = await api("/admin/dashboard");
+    root.querySelector("#stat-students").textContent =
+      data.students ?? "—";
+    root.querySelector("#stat-courses").textContent =
+      data.courses ?? "—";
+    root.querySelector("#stat-support").textContent =
+      data.supportTickets ?? "—";
+    root.querySelector("#stat-charity").textContent =
+      data.charityRecords ?? "—";
+    root.querySelector("#system-summary").textContent =
+      data.summary || "Dashboard data loaded.";
+  }
+
+  async function loadStudents() {
+    const query = root.querySelector("#student-search").value.trim();
+    const data = await api("/admin/students?q=" + encodeURIComponent(query));
+    showRows("#students-table", data.students, [
+      "name", "email", "course", "status"
+    ]);
+  }
+
+  async function loadSupport() {
+    const data = await api("/admin/support");
+    showRows("#support-table", data.tickets, [
+      "id", "subject", "status"
+    ]);
+  }
+
+  async function loadActivity() {
+    const data = await api("/admin/activity");
+    const target = root.querySelector("#activity-list");
+    target.textContent = "";
+    (data.events || []).forEach(event => {
+      const item = document.createElement("p");
+      item.textContent =
+        `${event.date || ""} — ${event.description || ""}`;
+      target.appendChild(item);
+    });
+  }
+
+  async function submitJSON(path, payload) {
+    await api(path, {
+      method: "POST",
+      body: JSON.stringify(payload)
+    });
+    message("Request submitted successfully.");
+  }
+
+  root.querySelectorAll(".nav-btn").forEach(button => {
+    button.addEventListener("click", () => {
+      root.querySelectorAll(".nav-btn").forEach(item =>
+        item.classList.remove("active")
+      );
+      root.querySelectorAll(".admin-page").forEach(page =>
+        page.classList.remove("active")
+      );
+      button.classList.add("active");
+      root.querySelector("#page-" + button.dataset.page)
+        .classList.add("active");
+      message("");
+    });
+  });
+
+  root.querySelector("#refresh-dashboard").addEventListener("click", async () => {
+    try {
+      await loadOverview();
+      message("Dashboard refreshed.");
+    } catch (error) { message(error.message); }
+  });
+
+  root.querySelector("#load-students").addEventListener("click", async () => {
+    try { await loadStudents(); message("Student records loaded."); }
+    catch (error) { message(error.message); }
+  });
+
+  root.querySelector("#load-support").addEventListener("click", async () => {
+    try { await loadSupport(); message("Support tickets loaded."); }
+    catch (error) { message(error.message); }
+  });
+
+  root.querySelector("#load-activity").addEventListener("click", async () => {
+    try { await loadActivity(); message("Activity log loaded."); }
+    catch (error) { message(error.message); }
+  });
+
+  root.querySelector("#save-lesson").addEventListener("click", async () => {
+    const title = root.querySelector("#lesson-title").value.trim();
+    const description = root.querySelector("#lesson-description").value.trim();
+    const subject = root.querySelector("#lesson-subject").value;
+    if (!title || !description) {
+      message("Enter a lesson title and description.");
+      return;
+    }
+    try {
+      await submitJSON("/admin/lessons", { title, description, subject });
+    } catch (error) { message(error.message); }
+  });
+
+  root.querySelector("#save-charity").addEventListener("click", async () => {
+    const title = root.querySelector("#charity-title").value.trim();
+    const description = root.querySelector("#charity-description").value.trim();
+    if (!title || !description) {
+      message("Enter a project name and description.");
+      return;
+    }
+    try {
+      await submitJSON("/admin/charity", { title, description });
+    } catch (error) { message(error.message); }
+  });
+
+  root.querySelector("#save-settings").addEventListener("click", async () => {
+    const settings = {
+      siteName: root.querySelector("#site-name").value.trim(),
+      tagline: root.querySelector("#site-tagline").value.trim(),
+      contactEmail: root.querySelector("#site-email").value.trim()
+    };
+    try {
+      await submitJSON("/admin/settings", settings);
+    } catch (error) { message(error.message); }
+  });
+
+  async function initialize() {
+    try {
+      await api("/admin/me");
+      root.querySelector("#sct-admin-connection").textContent =
+        "Administrator session verified.";
+      await loadOverview();
+    } catch (error) {
+      root.querySelector("#sct-admin-connection").textContent =
+        "Backend not connected or administrator login required.";
+      message(error.message);
+    }
+  }
+
+  initialize();
+})();
+</script>
+<!-- END SCT HELPCHAIN ADMIN MASTER DASHBOARD -->
