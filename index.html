@@ -2150,6 +2150,84 @@ window.onload = function() {
         document.getElementById('loginStatusMsg').innerText = "Logged in as: " + savedUser;
         updateTokenBalanceData(150.50); // Default demo balance
     }
+<!-- SCTHELPCHAIN DIAGNOSTIC PATCH -->
+<script>
+(function () {
+  "use strict";
+
+  const SCT_DIAGNOSTICS = {
+    version: "1.0.0",
+    errors: [],
+
+    check() {
+      const ids = [...document.querySelectorAll("[id]")];
+      const seen = new Set();
+
+      ids.forEach(element => {
+        if (seen.has(element.id)) {
+          this.errors.push("Duplicate ID: " + element.id);
+        }
+        seen.add(element.id);
+      });
+
+      document.querySelectorAll("img").forEach(img => {
+        if (!img.hasAttribute("alt")) {
+          this.errors.push("Image missing alt attribute");
+        }
+      });
+
+      document.querySelectorAll("a").forEach(link => {
+        if (
+          link.getAttribute("href") === "#" ||
+          !link.hasAttribute("href")
+        ) {
+          this.errors.push("Link needs a valid href");
+        }
+      });
+
+      console.group("SCTHelpChain Diagnostics");
+      console.log("Version:", this.version);
+
+      if (this.errors.length) {
+        console.warn("Issues found:", this.errors);
+      } else {
+        console.log("Basic HTML checks passed.");
+      }
+
+      console.groupEnd();
+
+      return this.errors;
+    }
+  };
+
+  window.addEventListener("error", function (event) {
+    console.error(
+      "JavaScript Error:",
+      event.message,
+      event.filename,
+      event.lineno
+    );
+  });
+
+  window.addEventListener("unhandledrejection", function (event) {
+    console.error("Unhandled Promise Error:", event.reason);
+  });
+
+  function startDiagnostics() {
+    SCT_DIAGNOSTICS.check();
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", startDiagnostics);
+  } else {
+    startDiagnostics();
+  }
+
+  window.SCT_DIAGNOSTICS = SCT_DIAGNOSTICS;
+})();
+</script>
+<!-- END SCTHELPCHAIN DIAGNOSTIC PATCH -->
+
 };
 </script>
 
