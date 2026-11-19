@@ -1417,3 +1417,74 @@ window.onload = function() {
 })();
 </script>
 <!-- END SCT HELPCHAIN ADMIN MASTER DASHBOARD -->
+<section id="sct-admin-control" style="max-width:720px;margin:24px auto;background:#111827;color:#f8fafc;padding:26px;border-radius:16px;border:1px solid #334155;font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;box-sizing:border-box;">
+    <h2 style="color:#f59e0b;text-align:center;margin-top:0;">SCTHelpChain Admin Control Panel</h2>
+    <p style="text-align:center;color:#94a3b8;font-size:13px;margin-bottom:18px;">
+        Lead: <strong>Md. Habibur Rahman Antor</strong> | Protocol: <strong>102740</strong> | Agent ID: <strong>12-15-27</strong><br>
+        Vault: <span style="color:#6ee7b7;">0x9e5b19128A8675B3B06CdB55E982e685684199D0</span> | bKash: <strong>01974522152</strong>
+    </p>
+
+    <div style="background:#1e293b;padding:18px;border-radius:12px;margin-bottom:16px;border-left:4px solid #f59e0b;">
+        <h3 style="color:#f59e0b;margin-top:0;font-size:16px;">Admin Access Verification</h3>
+        <input type="text" id="adminKeyInput" placeholder="Enter Protocol Key (102740)" style="width:100%;padding:11px;margin:8px 0;background:#0b1120;border:1px solid #475569;color:#fff;border-radius:8px;box-sizing:border-box;">
+        <button type="button" onclick="verifyAdminAccess()" style="width:100%;padding:11px;background:#f59e0b;color:#111827;border:none;border-radius:8px;font-weight:bold;cursor:pointer;">Unlock Admin Controls</button>
+        <div id="adminAuthStatus" style="margin-top:10px;font-size:13px;color:#fbbf24;">Status: Locked</div>
+    </div>
+
+    <div id="adminActionPanel" style="display:none;background:#1e293b;padding:18px;border-radius:12px;border-left:4px solid #10b981;">
+        <h3 style="color:#10b981;margin-top:0;font-size:16px;">Approve Investment & Update Balances</h3>
+        <input type="text" id="adminInvId" placeholder="Investment ID (e.g. INV-123456)" style="width:100%;padding:11px;margin:8px 0;background:#0b1120;border:1px solid #475569;color:#fff;border-radius:8px;box-sizing:border-box;">
+        <input type="number" id="adminCreditUsdt" placeholder="Credit USDT Amount" style="width:100%;padding:11px;margin:8px 0;background:#0b1120;border:1px solid #475569;color:#fff;border-radius:8px;box-sizing:border-box;">
+        <input type="number" id="adminCreditSct" placeholder="Credit SCT Token Amount" style="width:100%;padding:11px;margin:8px 0;background:#0b1120;border:1px solid #475569;color:#fff;border-radius:8px;box-sizing:border-box;">
+        <button type="button" onclick="approveAndUpdateUser()" style="width:100%;padding:11px;background:#10b981;color:#fff;border:none;border-radius:8px;font-weight:bold;cursor:pointer;">Approve & Update Balance</button>
+        <div id="adminActionLog" style="margin-top:12px;font-size:13px;color:#6ee7b7;"></div>
+    </div>
+</section>
+
+<script>
+    function verifyAdminAccess() {
+        var keyVal = document.getElementById("adminKeyInput").value.trim();
+        var statusEl = document.getElementById("adminAuthStatus");
+        var panelEl = document.getElementById("adminActionPanel");
+        if (keyVal === "102740") {
+            statusEl.innerText = "Status: Verified (Agent 12-15-27)";
+            statusEl.style.color = "#6ee7b7";
+            panelEl.style.display = "block";
+        } else {
+            statusEl.innerText = "Status: Invalid Protocol Key";
+            statusEl.style.color = "#f87171";
+            panelEl.style.display = "none";
+        }
+    }
+
+    function approveAndUpdateUser() {
+        var invId = document.getElementById("adminInvId").value.trim();
+        var usdtAdd = parseFloat(document.getElementById("adminCreditUsdt").value) || 0;
+        var sctAdd = parseFloat(document.getElementById("adminCreditSct").value) || 0;
+
+        if (!invId || (usdtAdd <= 0 && sctAdd <= 0)) {
+            alert("Enter Investment ID and a valid USDT or SCT amount.");
+            return;
+        }
+
+        var usdtEl = document.getElementById("balUsdt");
+        if (usdtEl && usdtAdd > 0) {
+            var currentUsdt = parseFloat(usdtEl.innerText.replace(/,/g, "")) || 0;
+            usdtEl.innerText = (currentUsdt + usdtAdd).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        }
+
+        var sctEl = document.getElementById("balSct");
+        if (sctEl && sctAdd > 0) {
+            var currentSct = parseFloat(sctEl.innerText.replace(/,/g, "")) || 0;
+            sctEl.innerText = (currentSct + sctAdd).toLocaleString("en-US");
+        }
+
+        var logText = "Approved " + invId + " | +" + usdtAdd + " USDT | +" + sctAdd + " SCT | Vault: 0x9e5b19128A8675B3B06CdB55E982e685684199D0";
+        document.getElementById("adminActionLog").innerText = logText;
+        alert(logText);
+
+        document.getElementById("adminInvId").value = "";
+        document.getElementById("adminCreditUsdt").value = "";
+        document.getElementById("adminCreditSct").value = "";
+    }
+</script>
