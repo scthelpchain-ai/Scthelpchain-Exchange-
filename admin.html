@@ -22,7 +22,464 @@
         .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; margin-bottom: 20px; }
         .stat-box { background: #1e293b; padding: 15px; border-radius: 8px; border-left: 4px solid #38bdf8; }
     </style>
+</head><!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SCT HelpChain International | Global Command Center</title>
+    <script src="https://cdn.jsdelivr.net/npm/web3@1.9.0/dist/web3.min.js"></script>
+    <style>
+        :root {
+            --bg-main: #0d1117;
+            --bg-card: #161b22;
+            --bg-box: #1e293b;
+            --green: #238636;
+            --glow: #3fb950;
+            --gold: #d29922;
+            --blue: #58a6ff;
+            --sky: #38bdf8;
+            --rose: #ec4899;
+            --text-main: #c9d1d9;
+            --text-muted: #8b949e;
+            --border: #30363d;
+        }
+        * {
+            box-sizing: border-box;
+        }
+        body {
+            background-color: var(--bg-main);
+            color: var(--text-main);
+            font-family: 'Segoe UI', Inter, Roboto, Helvetica, Arial, sans-serif;
+            margin: 0;
+            line-height: 1.6;
+        }
+        .hero {
+            background: linear-gradient(180deg, #161b22 0%, #0d1117 100%);
+            padding: 64px 20px;
+            text-align: center;
+            border-bottom: 1px solid var(--border);
+        }
+        .badge {
+            display: inline-block;
+            background: var(--green);
+            color: #ffffff;
+            padding: 6px 16px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            margin-bottom: 14px;
+        }
+        .hero h1 {
+            margin: 0;
+            font-size: 36px;
+            color: #ffffff;
+        }
+        .hero p {
+            color: var(--text-muted);
+            font-size: 16px;
+            max-width: 780px;
+            margin: 12px auto 0;
+        }
+        .container {
+            max-width: 1120px;
+            margin: 0 auto;
+            padding: 36px 20px;
+        }
+        .vision {
+            font-size: 24px;
+            font-weight: 300;
+            font-style: italic;
+            color: var(--blue);
+            text-align: center;
+            margin: 28px 0 36px;
+        }
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+            margin-bottom: 24px;
+        }
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 24px;
+            margin-bottom: 20px;
+        }
+        .card-gold {
+            border-left: 4px solid var(--gold);
+        }
+        .card-blue {
+            border-left: 4px solid var(--blue);
+        }
+        .card-green {
+            border-left: 4px solid var(--glow);
+        }
+        .card-rose {
+            border-left: 4px solid var(--rose);
+        }
+        h2, h3 {
+            margin-top: 0;
+            color: var(--blue);
+        }
+        .card-gold h2, .card-gold h3 {
+            color: var(--gold);
+        }
+        .card-green h2, .card-green h3 {
+            color: var(--glow);
+        }
+        .card-rose h2, .card-rose h3 {
+            color: var(--rose);
+        }
+        ul {
+            list-style: none;
+            padding: 0;
+            margin: 10px 0 0;
+        }
+        li {
+            margin-bottom: 8px;
+            padding-left: 20px;
+            position: relative;
+        }
+        li::before {
+            content: ">";
+            position: absolute;
+            left: 0;
+            color: var(--glow);
+            font-weight: 700;
+        }
+        label {
+            display: block;
+            font-size: 13px;
+            color: var(--text-muted);
+            margin-top: 10px;
+        }
+        input, select {
+            width: 100%;
+            padding: 11px 12px;
+            margin-top: 6px;
+            border-radius: 8px;
+            border: 1px solid #3b4452;
+            background: var(--bg-box);
+            color: #ffffff;
+            font-size: 14px;
+        }
+        button {
+            width: 100%;
+            padding: 12px 16px;
+            margin-top: 12px;
+            border: none;
+            border-radius: 8px;
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        .btn-green {
+            background: var(--green);
+            color: #ffffff;
+        }
+        .btn-blue {
+            background: var(--sky);
+            color: #082f49;
+        }
+        .btn-rose {
+            background: var(--rose);
+            color: #ffffff;
+        }
+        .btn-gold {
+            background: var(--gold);
+            color: #111827;
+        }
+        .stat {
+            margin: 6px 0;
+            font-size: 14px;
+            word-break: break-all;
+        }
+        .notice {
+            margin-top: 10px;
+            font-size: 13px;
+            color: var(--glow);
+            word-break: break-word;
+        }
+        .footer {
+            text-align: center;
+            padding: 36px 20px;
+            border-top: 1px solid var(--border);
+            color: var(--text-muted);
+            font-size: 14px;
+        }
+    </style>
 </head>
+<body>
+
+<header class="hero">
+    <span class="badge">Protocol 102740 Active | Agent ID: 12-15-27</span>
+    <h1>SCT HelpChain International</h1>
+    <p>Global Digital Exchange, AI Madrasah & Humanitarian Ecosystem for 3,000+ Orphans and Underprivileged Students</p>
+</header>
+
+<main class="container">
+    <div class="vision">
+        "Empowering 3,000+ Orphans through AI-Powered Education, Community Growth & a 30,000,000 BDT Vision"
+    </div>
+
+    <div class="grid">
+        <div class="card card-gold">
+            <h3>Strategic Hubs</h3>
+            <div class="stat"><strong>AI Madrasa & Hub:</strong> Baitul Mamur Jame Masjid, Noyatola, Moghbazar, Hatirjheel Link Road, Dhaka-1217</div>
+            <div class="stat"><strong>Dhaka Operations:</strong> Ramna & Purana Paltan, Dhaka</div>
+            <div class="stat"><strong>Vault Node:</strong> 0x9e5b19128A8675B3B06CdB55E982e685684199D0</div>
+        </div>
+
+        <div class="card card-blue">
+            <h3>Ecosystem & Tokens</h3>
+            <ul>
+                <li><strong>ANT:</strong> Governance & Network Control</li>
+                <li><strong>SCT:</strong> Humanitarian Charity Utility</li>
+                <li><strong>LYT:</strong> Community & Media Hub</li>
+                <li><strong>CID:</strong> Crime Journalism Ledger</li>
+                <li><strong>SRM:</strong> Team & Operations Sync</li>
+            </ul>
+        </div>
+
+        <div class="card card-green">
+            <h3>AI Madrasa & Exchange</h3>
+            <ul>
+                <li>Real-time AI Tajweed & Makhraj Analysis</li>
+                <li>Hifz-ul-Quran, AI, Web3 & Programming</li>
+                <li>Hybrid Funding: bKash (01974522152), Nagad, USDT & Binance</li>
+                <li>SCT Luxury Master Card Roadmap</li>
+            </ul>
+        </div>
+    </div>
+
+    <div class="grid">
+        <div class="card card-blue">
+            <h3>Customer Login & Web3 Wallet</h3>
+            <label for="memberIdInput">Customer / Community ID</label>
+            <input type="text" id="memberIdInput" placeholder="Enter Member ID (e.g. #102740-AG)">
+            <button type="button" class="btn-blue" onclick="loginCustomer()">Login Account</button>
+            <button type="button" class="btn-green" onclick="connectMetaMask()">Connect MetaMask</button>
+            <div id="sessionInfo" class="notice">Active ID: Guest | Wallet: Not Connected</div>
+        </div>
+
+        <div class="card card-green">
+            <h3>Balance Wallet</h3>
+            <div class="stat">USDT Balance: <strong id="walletUsdt">1,250.00</strong> USDT</div>
+            <div class="stat">BDT Balance: <strong id="walletBdt">150,000</strong> BDT</div>
+            <div class="stat">SCT Balance: <strong id="walletSct">5,000</strong> SCT</div>
+            <div class="stat">Vault Address: <strong>0x9e5b19128A8675B3B06CdB55E982e685684199D0</strong></div>
+        </div>
+    </div>
+
+    <div class="grid">
+        <div class="card card-rose">
+            <h3>Investment Account & Deposit</h3>
+            <div class="stat">bKash: <strong>01974522152</strong> | Network: <strong>BNB Smart Chain (BEP-20) / ETH</strong></div>
+            <label for="invNameInput">Investor Name</label>
+            <input type="text" id="invNameInput" placeholder="Enter full name">
+
+            <label for="payMethodSelect">Payment Method</label>
+            <select id="payMethodSelect">
+                <option value="bKash (01974522152)">bKash (01974522152)</option>
+                <option value="Nagad">Nagad</option>
+                <option value="USDT (BSC / BEP-20)">USDT (BSC / BEP-20)</option>
+                <option value="Binance Transfer">Binance Transfer</option>
+            </select>
+
+            <label for="trxRefInput">Transaction ID / Hash</label>
+            <input type="text" id="trxRefInput" placeholder="Enter TrxID or TxHash">
+
+            <label for="invAmountInput">Investment Amount</label>
+            <input type="number" id="invAmountInput" placeholder="0.00">
+
+            <button type="button" class="btn-rose" onclick="createInvestmentId()">Create Investment ID</button>
+            <div id="invStatus" class="notice"></div>
+        </div>
+
+        <div class="card card-gold">
+            <h3>Wallet Transfer & Community Referral</h3>
+            <label for="recipientInput">Recipient ID or 0x... Wallet Address</label>
+            <input type="text" id="recipientInput" placeholder="Enter recipient ID or wallet">
+
+            <label for="transferAmountInput">Amount (USDT)</label>
+            <input type="number" id="transferAmountInput" placeholder="0.00">
+
+            <button type="button" class="btn-gold" onclick="transferFunds()">Transfer Funds</button>
+            <div id="transferStatus" class="notice"></div>
+
+            <label for="referralLinkInput">Community Referral Link</label>
+            <input type="text" id="referralLinkInput" readonly value="https://scthelpchain.github.io/Scthelpchain-Global-Exchange-payment-gateway-Charity-Ai-madrasah-/?ref=102740">
+            <button type="button" class="btn-green" onclick="copyReferral()">Copy Referral Link</button>
+            <div id="referralStatus" class="notice"></div>
+        </div>
+    </div>
+
+    <div class="card card-gold">
+        <h3>Admin Control Panel</h3>
+        <label for="adminCodeInput">Protocol Key</label>
+        <input type="text" id="adminCodeInput" placeholder="Enter Protocol Key (102740)">
+        <button type="button" class="btn-gold" onclick="unlockAdminPanel()">Unlock Admin Controls</button>
+        <div id="adminLockStatus" class="notice">Status: Locked</div>
+
+        <div id="adminControls" style="display:none; margin-top:14px; padding-top:14px; border-top:1px solid var(--border);">
+            <label for="approveInvInput">Investment ID to Approve</label>
+            <input type="text" id="approveInvInput" placeholder="e.g. INV-123456">
+
+            <label for="creditUsdtInput">Credit USDT Amount</label>
+            <input type="number" id="creditUsdtInput" placeholder="0.00">
+
+            <label for="creditSctInput">Credit SCT Amount</label>
+            <input type="number" id="creditSctInput" placeholder="0">
+
+            <button type="button" class="btn-green" onclick="approveInvestment()">Approve & Update Balance</button>
+            <div id="adminLog" class="notice"></div>
+        </div>
+    </div>
+</main>
+
+<footer class="footer">
+    <div>Lead: <strong>Md. Habibur Rahman Antor</strong> | Protocol: 102740 | Agent ID: 12-15-27</div>
+    <div>Assistant Editor (Crime), Daily Vorer Chetona</div>
+    <div>&copy; 2026 SCTHelpChain International</div>
+</footer>
+
+<script>
+    var currentMemberId = "Guest";
+    var currentWallet = "Not Connected";
+    var MASTER_VAULT = "0x9e5b19128A8675B3B06CdB55E982e685684199D0";
+
+    function updateSessionDisplay() {
+        document.getElementById("sessionInfo").innerText = "Active ID: " + currentMemberId + " | Wallet: " + currentWallet;
+    }
+
+    function loginCustomer() {
+        var memberId = document.getElementById("memberIdInput").value.trim();
+        if (!memberId) {
+            alert("Please enter a Member ID.");
+            return;
+        }
+        currentMemberId = memberId;
+        updateSessionDisplay();
+        alert("Logged in as: " + memberId);
+    }
+
+    async function connectMetaMask() {
+        if (window.ethereum) {
+            try {
+                var accounts = await window.ethereum.request({ method: "eth_requestAccounts" });
+                currentWallet = accounts[0];
+                updateSessionDisplay();
+                alert("Wallet connected: " + accounts[0]);
+            } catch (err) {
+                alert("Wallet connection cancelled.");
+            }
+        } else {
+            alert("MetaMask or Web3 provider not detected.");
+        }
+    }
+
+    function createInvestmentId() {
+        var name = document.getElementById("invNameInput").value.trim();
+        var method = document.getElementById("payMethodSelect").value;
+        var trx = document.getElementById("trxRefInput").value.trim();
+        var amount = parseFloat(document.getElementById("invAmountInput").value);
+
+        if (!name || !trx || !(amount > 0)) {
+            alert("Please enter Investor Name, Transaction ID, and valid amount.");
+            return;
+        }
+
+        var invId = "INV-" + Math.floor(100000 + Math.random() * 900000);
+        var text = "Created " + invId + " | Investor: " + name + " | " + method + " | Trx: " + trx + " | Amount: " + amount;
+        document.getElementById("invStatus").innerText = text;
+        alert(text);
+
+        document.getElementById("invNameInput").value = "";
+        document.getElementById("trxRefInput").value = "";
+        document.getElementById("invAmountInput").value = "";
+    }
+
+    function transferFunds() {
+        var recipient = document.getElementById("recipientInput").value.trim();
+        var amount = parseFloat(document.getElementById("transferAmountInput").value);
+
+        if (!recipient || !(amount > 0)) {
+            alert("Please enter a recipient ID/address and valid amount.");
+            return;
+        }
+
+        var msg = "Transfer submitted: " + amount + " USDT to " + recipient + " via Vault " + MASTER_VAULT;
+        document.getElementById("transferStatus").innerText = msg;
+        alert(msg);
+
+        document.getElementById("recipientInput").value = "";
+        document.getElementById("transferAmountInput").value = "";
+    }
+
+    function copyReferral() {
+        var inputEl = document.getElementById("referralLinkInput");
+        inputEl.select();
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(inputEl.value);
+        } else {
+            document.execCommand("copy");
+        }
+        document.getElementById("referralStatus").innerText = "Referral link copied.";
+        alert("Referral link copied.");
+    }
+
+    function unlockAdminPanel() {
+        var code = document.getElementById("adminCodeInput").value.trim();
+        var statusEl = document.getElementById("adminLockStatus");
+        var panelEl = document.getElementById("adminControls");
+
+        if (code === "102740") {
+            statusEl.innerText = "Status: Unlocked (Agent 12-15-27)";
+            panelEl.style.display = "block";
+        } else {
+            statusEl.innerText = "Status: Invalid Protocol Key";
+            panelEl.style.display = "none";
+        }
+    }
+
+    function approveInvestment() {
+        var invId = document.getElementById("approveInvInput").value.trim();
+        var addUsdt = parseFloat(document.getElementById("creditUsdtInput").value) || 0;
+        var addSct = parseFloat(document.getElementById("creditSctInput").value) || 0;
+
+        if (!invId || (addUsdt <= 0 && addSct <= 0)) {
+            alert("Enter Investment ID and a valid USDT or SCT amount.");
+            return;
+        }
+
+        var usdtNode = document.getElementById("walletUsdt");
+        if (addUsdt > 0) {
+            var currentUsdt = parseFloat(usdtNode.innerText.replace(/,/g, "")) || 0;
+            usdtNode.innerText = (currentUsdt + addUsdt).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        }
+
+        var sctNode = document.getElementById("walletSct");
+        if (addSct > 0) {
+            var currentSct = parseFloat(sctNode.innerText.replace(/,/g, "")) || 0;
+            sctNode.innerText = (currentSct + addSct).toLocaleString("en-US");
+        }
+
+        var logMsg = "Approved " + invId + " | +" + addUsdt + " USDT | +" + addSct + " SCT";
+        document.getElementById("adminLog").innerText = logMsg;
+        alert(logMsg);
+
+        document.getElementById("approveInvInput").value = "";
+        document.getElementById("creditUsdtInput").value = "";
+        document.getElementById("creditSctInput").value = "";
+    }
+</script>
+</body>
+</html>
+
 <body>
 
 <div class="container">
