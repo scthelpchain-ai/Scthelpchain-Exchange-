@@ -2347,3 +2347,159 @@ window.onload = function() {
 </script>
 
 
+<div id="sct-append-portal" style="max-width:720px;margin:24px auto;background:#111827;color:#f8fafc;padding:26px;border-radius:16px;border:1px solid #334155;font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;box-sizing:border-box;">
+    <h2 style="color:#38bdf8;text-align:center;margin-top:0;">SCTHelpChain Member & Admin Extension</h2>
+    <p style="text-align:center;color:#94a3b8;font-size:13px;margin-bottom:18px;">
+        Lead: <strong>Md. Habibur Rahman Antor</strong> | Protocol: <strong>102740</strong> | Agent ID: <strong>12-15-27</strong><br>
+        Vault: <span style="color:#6ee7b7;">0x9e5b19128A8675B3B06CdB55E982e685684199D0</span> | bKash: <strong>01974522152</strong>
+    </p>
+
+    <div style="background:#1e293b;padding:18px;border-radius:12px;margin-bottom:16px;border-left:4px solid #38bdf8;">
+        <h3 style="color:#38bdf8;margin-top:0;font-size:16px;">Customer Login & Wallet</h3>
+        <input type="text" id="appMemberId" placeholder="Enter Customer / Community ID" style="width:100%;padding:11px;margin:8px 0;background:#0b1120;border:1px solid #475569;color:#fff;border-radius:8px;box-sizing:border-box;">
+        <button type="button" onclick="appLoginUser()" style="width:100%;padding:11px;background:#38bdf8;color:#082f49;border:none;border-radius:8px;font-weight:bold;cursor:pointer;">Login Customer</button>
+        <button type="button" onclick="appConnectWallet()" style="width:100%;padding:11px;margin-top:8px;background:#10b981;color:#fff;border:none;border-radius:8px;font-weight:bold;cursor:pointer;">Connect MetaMask</button>
+        <div id="appSessionStatus" style="margin-top:10px;font-size:13px;color:#6ee7b7;word-break:break-all;">Session: Guest | Wallet: Not Connected</div>
+    </div>
+
+    <div style="background:#1e293b;padding:18px;border-radius:12px;margin-bottom:16px;border-left:4px solid #ec4899;">
+        <h3 style="color:#ec4899;margin-top:0;font-size:16px;">Investment ID & Deposit (bKash / Nagad / USDT / Binance)</h3>
+        <input type="text" id="appInvName" placeholder="Investor Full Name" style="width:100%;padding:11px;margin:8px 0;background:#0b1120;border:1px solid #475569;color:#fff;border-radius:8px;box-sizing:border-box;">
+        <select id="appPayMode" style="width:100%;padding:11px;margin:8px 0;background:#0b1120;border:1px solid #475569;color:#fff;border-radius:8px;box-sizing:border-box;">
+            <option value="bKash (01974522152)">bKash (01974522152)</option>
+            <option value="Nagad">Nagad</option>
+            <option value="USDT (BSC / BEP-20)">USDT (BSC / BEP-20)</option>
+            <option value="Binance Transfer">Binance Transfer</option>
+        </select>
+        <input type="text" id="appTrxCode" placeholder="Transaction ID / Hash" style="width:100%;padding:11px;margin:8px 0;background:#0b1120;border:1px solid #475569;color:#fff;border-radius:8px;box-sizing:border-box;">
+        <input type="number" id="appInvAmt" placeholder="Investment Amount" style="width:100%;padding:11px;margin:8px 0;background:#0b1120;border:1px solid #475569;color:#fff;border-radius:8px;box-sizing:border-box;">
+        <button type="button" onclick="appMakeInvestmentId()" style="width:100%;padding:11px;background:#ec4899;color:#fff;border:none;border-radius:8px;font-weight:bold;cursor:pointer;">Create Investment ID</button>
+        <div id="appInvOutput" style="margin-top:10px;font-size:13px;color:#6ee7b7;word-break:break-word;"></div>
+    </div>
+
+    <div style="background:#1e293b;padding:18px;border-radius:12px;margin-bottom:16px;border-left:4px solid #10b981;">
+        <h3 style="color:#10b981;margin-top:0;font-size:16px;">Wallet Transfer & Community Referral</h3>
+        <input type="text" id="appTargetAcc" placeholder="Recipient ID or 0x... Wallet Address" style="width:100%;padding:11px;margin:8px 0;background:#0b1120;border:1px solid #475569;color:#fff;border-radius:8px;box-sizing:border-box;">
+        <input type="number" id="appTransferVal" placeholder="Amount (USDT)" style="width:100%;padding:11px;margin:8px 0;background:#0b1120;border:1px solid #475569;color:#fff;border-radius:8px;box-sizing:border-box;">
+        <button type="button" onclick="appSendTransfer()" style="width:100%;padding:11px;background:#10b981;color:#fff;border:none;border-radius:8px;font-weight:bold;cursor:pointer;">Transfer Funds</button>
+        <input type="text" id="appRefLink" readonly value="https://scthelpchain.github.io/Scthelpchain-Global-Exchange-payment-gateway-Charity-Ai-madrasah-/?ref=102740" style="width:100%;padding:11px;margin:12px 0 8px;background:#0b1120;border:1px solid #475569;color:#fff;border-radius:8px;box-sizing:border-box;">
+        <button type="button" onclick="appCopyRef()" style="width:100%;padding:11px;background:#38bdf8;color:#082f49;border:none;border-radius:8px;font-weight:bold;cursor:pointer;">Copy Referral Link</button>
+        <div id="appTransferOutput" style="margin-top:10px;font-size:13px;color:#6ee7b7;word-break:break-word;"></div>
+    </div>
+
+    <div style="background:#1e293b;padding:18px;border-radius:12px;border-left:4px solid #f59e0b;">
+        <h3 style="color:#f59e0b;margin-top:0;font-size:16px;">Admin Panel Access</h3>
+        <input type="text" id="appAdminCode" placeholder="Enter Protocol Code (102740)" style="width:100%;padding:11px;margin:8px 0;background:#0b1120;border:1px solid #475569;color:#fff;border-radius:8px;box-sizing:border-box;">
+        <button type="button" onclick="appUnlockAdmin()" style="width:100%;padding:11px;background:#f59e0b;color:#111827;border:none;border-radius:8px;font-weight:bold;cursor:pointer;">Unlock Admin</button>
+        <div id="appAdminBox" style="display:none;margin-top:12px;padding-top:12px;border-top:1px solid #475569;">
+            <input type="text" id="appApproveInv" placeholder="Investment ID to Approve" style="width:100%;padding:11px;margin:8px 0;background:#0b1120;border:1px solid #475569;color:#fff;border-radius:8px;box-sizing:border-box;">
+            <input type="number" id="appApproveAmt" placeholder="Approved Amount" style="width:100%;padding:11px;margin:8px 0;background:#0b1120;border:1px solid #475569;color:#fff;border-radius:8px;box-sizing:border-box;">
+            <button type="button" onclick="appApproveDeposit()" style="width:100%;padding:11px;background:#10b981;color:#fff;border:none;border-radius:8px;font-weight:bold;cursor:pointer;">Approve Investment</button>
+            <div id="appAdminLog" style="margin-top:10px;font-size:13px;color:#6ee7b7;word-break:break-word;"></div>
+        </div>
+    </div>
+</div>
+
+<script>
+    var appCurrentMember = "Guest";
+    var appCurrentWallet = "Not Connected";
+
+    function appRefreshStatus() {
+        document.getElementById("appSessionStatus").innerText = "Session: " + appCurrentMember + " | Wallet: " + appCurrentWallet;
+    }
+
+    function appLoginUser() {
+        var val = document.getElementById("appMemberId").value.trim();
+        if (!val) {
+            alert("Please enter a Customer or Community ID.");
+            return;
+        }
+        appCurrentMember = val;
+        appRefreshStatus();
+        alert("Logged in as: " + val);
+    }
+
+    async function appConnectWallet() {
+        if (window.ethereum) {
+            try {
+                var res = await window.ethereum.request({ method: "eth_requestAccounts" });
+                appCurrentWallet = res[0];
+                appRefreshStatus();
+                alert("Connected: " + res[0]);
+            } catch (e) {
+                alert("Wallet connection cancelled.");
+            }
+        } else {
+            alert("MetaMask or Web3 provider not available.");
+        }
+    }
+
+    function appMakeInvestmentId() {
+        var name = document.getElementById("appInvName").value.trim();
+        var mode = document.getElementById("appPayMode").value;
+        var trx = document.getElementById("appTrxCode").value.trim();
+        var amt = parseFloat(document.getElementById("appInvAmt").value);
+        if (!name || !trx || !(amt > 0)) {
+            alert("Please enter Investor Name, Transaction ID, and Amount.");
+            return;
+        }
+        var invCode = "INV-" + Math.floor(100000 + Math.random() * 900000);
+        var text = "Created " + invCode + " for " + name + " | " + mode + " | Trx: " + trx + " | Amount: " + amt;
+        document.getElementById("appInvOutput").innerText = text;
+        alert(text);
+        document.getElementById("appInvName").value = "";
+        document.getElementById("appTrxCode").value = "";
+        document.getElementById("appInvAmt").value = "";
+    }
+
+    function appSendTransfer() {
+        var target = document.getElementById("appTargetAcc").value.trim();
+        var amt = parseFloat(document.getElementById("appTransferVal").value);
+        if (!target || !(amt > 0)) {
+            alert("Please enter recipient ID/address and valid amount.");
+            return;
+        }
+        var out = "Transfer recorded: " + amt + " USDT to " + target + " via Vault 0x9e5b19128A8675B3B06CdB55E982e685684199D0";
+        document.getElementById("appTransferOutput").innerText = out;
+        alert(out);
+        document.getElementById("appTargetAcc").value = "";
+        document.getElementById("appTransferVal").value = "";
+    }
+
+    function appCopyRef() {
+        var el = document.getElementById("appRefLink");
+        el.select();
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(el.value);
+        } else {
+            document.execCommand("copy");
+        }
+        alert("Referral link copied.");
+    }
+
+    function appUnlockAdmin() {
+        var code = document.getElementById("appAdminCode").value.trim();
+        var box = document.getElementById("appAdminBox");
+        if (code === "102740") {
+            box.style.display = "block";
+            alert("Admin unlocked (Agent 12-15-27).");
+        } else {
+            box.style.display = "none";
+            alert("Invalid protocol code.");
+        }
+    }
+
+    function appApproveDeposit() {
+        var inv = document.getElementById("appApproveInv").value.trim();
+        var amt = parseFloat(document.getElementById("appApproveAmt").value);
+        if (!inv || !(amt > 0)) {
+            alert("Please enter Investment ID and approved amount.");
+            return;
+        }
+        var msg = "Approved " + inv + " for amount " + amt + " | Vault: 0x9e5b19128A8675B3B06CdB55E982e685684199D0";
+        document.getElementById("appAdminLog").innerText = msg;
+        alert(msg);
+        document.getElementById("appApproveInv").value = "";
+        document.getElementById("appApproveAmt").value = "";
+    }
+</script>
