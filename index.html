@@ -2230,5 +2230,120 @@ window.onload = function() {
 
 };
 </script></script>
+<section id="sct-community-portal" style="max-width:680px;margin:24px auto;background:#1e293b;color:#f8fafc;padding:28px;border-radius:16px;border:1px solid #334155;font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;box-sizing:border-box;">
+    <h2 style="color:#38bdf8;text-align:center;margin-top:0;">SCTHelpChain Community & Investment Portal</h2>
+    <p style="text-align:center;color:#94a3b8;font-size:13px;margin-bottom:20px;">
+        Vault Node: <strong style="color:#34d399;">0x9e5b19128A8675B3B06CdB55E982e685684199D0</strong> | bKash: <strong style="color:#ffffff;">01974522152</strong>
+    </p>
+
+    <div style="background:#0f172a;padding:18px;border-radius:12px;margin-bottom:18px;border-left:4px solid #38bdf8;">
+        <h3 style="color:#38bdf8;margin-top:0;">Customer Login & Wallet Connect</h3>
+        <input type="text" id="sctLoginId" placeholder="Enter Member ID (e.g. #102740-AG)" style="width:100%;padding:11px;margin:8px 0;background:#334155;border:1px solid #475569;color:#fff;border-radius:8px;box-sizing:border-box;">
+        <button type="button" onclick="sctLoginAccount()" style="width:100%;padding:11px;background:#38bdf8;color:#0f172a;border:none;border-radius:8px;font-weight:bold;cursor:pointer;">Login Account</button>
+        <p style="margin:12px 0 6px;font-size:14px;">Active ID: <strong id="sctActiveId" style="color:#34d399;">Guest</strong> | Wallet: <span id="sctWalletAddr" style="color:#38bdf8;font-size:12px;">Not Connected</span></p>
+        <button type="button" onclick="sctConnectMetaMask()" style="width:100%;padding:11px;background:#10b981;color:#fff;border:none;border-radius:8px;font-weight:bold;cursor:pointer;">Connect MetaMask</button>
+    </div>
+
+    <div style="background:#0f172a;padding:18px;border-radius:12px;margin-bottom:18px;border-left:4px solid #10b981;">
+        <h3 style="color:#10b981;margin-top:0;">Balance Wallet</h3>
+        <p style="margin:6px 0;">USDT Balance: <strong id="sctUsdtBal">1,250.00</strong> USDT</p>
+        <p style="margin:6px 0;">BDT Equivalent: <strong id="sctBdtBal">150,000</strong> BDT</p>
+        <p style="margin:6px 0;">Tokens: <strong>ANT, LYT, CID, SRM, SCT</strong></p>
+    </div>
+
+    <div style="background:#0f172a;padding:18px;border-radius:12px;margin-bottom:18px;border-left:4px solid #ec4899;">
+        <h3 style="color:#ec4899;margin-top:0;">Investment Account & Deposit (bKash / Nagad / USDT / Binance)</h3>
+        <input type="text" id="sctInvName" placeholder="Investor Name" style="width:100%;padding:11px;margin:8px 0;background:#334155;border:1px solid #475569;color:#fff;border-radius:8px;box-sizing:border-box;">
+        <select id="sctPayMethod" style="width:100%;padding:11px;margin:8px 0;background:#334155;border:1px solid #475569;color:#fff;border-radius:8px;box-sizing:border-box;">
+            <option value="bKash (01974522152)">bKash (01974522152)</option>
+            <option value="Nagad">Nagad</option>
+            <option value="USDT (BSC / BEP-20)">USDT (BSC / BEP-20)</option>
+            <option value="Binance Pay / Transfer">Binance Pay / Transfer</option>
+        </select>
+        <input type="text" id="sctTrxRef" placeholder="Transaction ID / Hash" style="width:100%;padding:11px;margin:8px 0;background:#334155;border:1px solid #475569;color:#fff;border-radius:8px;box-sizing:border-box;">
+        <input type="number" id="sctInvAmount" placeholder="Investment Amount" style="width:100%;padding:11px;margin:8px 0;background:#334155;border:1px solid #475569;color:#fff;border-radius:8px;box-sizing:border-box;">
+        <button type="button" onclick="sctCreateInvestmentId()" style="width:100%;padding:11px;background:#ec4899;color:#fff;border:none;border-radius:8px;font-weight:bold;cursor:pointer;">Generate Investment ID</button>
+        <p id="sctGeneratedIdBox" style="margin-top:10px;font-size:13px;color:#34d399;"></p>
+    </div>
+
+    <div style="background:#0f172a;padding:18px;border-radius:12px;margin-bottom:18px;border-left:4px solid #38bdf8;">
+        <h3 style="color:#38bdf8;margin-top:0;">Wallet Transfer</h3>
+        <input type="text" id="sctToAccount" placeholder="Recipient ID or 0x... Wallet Address" style="width:100%;padding:11px;margin:8px 0;background:#334155;border:1px solid #475569;color:#fff;border-radius:8px;box-sizing:border-box;">
+        <input type="number" id="sctSendAmount" placeholder="Amount (USDT)" style="width:100%;padding:11px;margin:8px 0;background:#334155;border:1px solid #475569;color:#fff;border-radius:8px;box-sizing:border-box;">
+        <button type="button" onclick="sctWalletTransfer()" style="width:100%;padding:11px;background:#38bdf8;color:#0f172a;border:none;border-radius:8px;font-weight:bold;cursor:pointer;">Transfer Now</button>
+    </div>
+
+    <div style="background:#0f172a;padding:18px;border-radius:12px;border-left:4px solid #10b981;">
+        <h3 style="color:#10b981;margin-top:0;">Community Growth Referral</h3>
+        <input type="text" id="sctRefUrl" readonly value="https://scthelpchain.github.io/Scthelpchain-Global-Exchange-payment-gateway-Charity-Ai-madrasah-/?ref=102740" style="width:100%;padding:11px;margin:8px 0;background:#334155;border:1px solid #475569;color:#fff;border-radius:8px;box-sizing:border-box;">
+        <button type="button" onclick="sctCopyInvite()" style="width:100%;padding:11px;background:#10b981;color:#fff;border:none;border-radius:8px;font-weight:bold;cursor:pointer;">Copy Referral Link</button>
+    </div>
+</section>
+
+<script>
+    function sctLoginAccount() {
+        var idVal = document.getElementById("sctLoginId").value.trim();
+        if (!idVal) {
+            alert("Please enter your Member ID.");
+            return;
+        }
+        document.getElementById("sctActiveId").innerText = idVal;
+        alert("Logged in as: " + idVal);
+    }
+
+    async function sctConnectMetaMask() {
+        if (window.ethereum) {
+            try {
+                var accs = await window.ethereum.request({ method: "eth_requestAccounts" });
+                document.getElementById("sctWalletAddr").innerText = accs[0];
+                alert("Wallet connected: " + accs[0]);
+            } catch (err) {
+                alert("Wallet connection cancelled.");
+            }
+        } else {
+            alert("Please open in a Web3 browser or install MetaMask.");
+        }
+    }
+
+    function sctCreateInvestmentId() {
+        var invName = document.getElementById("sctInvName").value.trim();
+        var method = document.getElementById("sctPayMethod").value;
+        var trx = document.getElementById("sctTrxRef").value.trim();
+        var amt = parseFloat(document.getElementById("sctInvAmount").value);
+
+        if (!invName || !trx || !(amt > 0)) {
+            alert("Please fill Investor Name, Transaction ID, and Amount.");
+            return;
+        }
+
+        var invId = "SCT-INV-" + Math.floor(100000 + Math.random() * 900000);
+        document.getElementById("sctGeneratedIdBox").innerText = "Investment ID Created: " + invId + " | " + method + " | Amount: " + amt;
+        alert("Investment ID: " + invId + "\nInvestor: " + invName + "\nMethod: " + method + "\nTrxID: " + trx + "\nAmount: " + amt);
+        document.getElementById("sctInvName").value = "";
+        document.getElementById("sctTrxRef").value = "";
+        document.getElementById("sctInvAmount").value = "";
+    }
+
+    function sctWalletTransfer() {
+        var toAcc = document.getElementById("sctToAccount").value.trim();
+        var sendAmt = parseFloat(document.getElementById("sctSendAmount").value);
+
+        if (!toAcc || !(sendAmt > 0)) {
+            alert("Please enter recipient ID/address and valid amount.");
+            return;
+        }
+
+        alert("Transfer submitted: " + sendAmt + " USDT to " + toAcc + " (Vault: 0x9e5b19128A8675B3B06CdB55E982e685684199D0)");
+        document.getElementById("sctToAccount").value = "";
+        document.getElementById("sctSendAmount").value = "";
+    }
+
+    function sctCopyInvite() {
+        var refBox = document.getElementById("sctRefUrl");
+        refBox.select();
+        navigator.clipboard.writeText(refBox.value);
+        alert("Referral link copied.");
+    }
+</script>
 
 
