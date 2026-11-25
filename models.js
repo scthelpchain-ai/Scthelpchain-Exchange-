@@ -1,4 +1,4 @@
-const mongoose = require('mongoose');
+uconst mongoose = require('mongoose');
 
 // 1. User Schema
 const userSchema = new mongoose.Schema({
@@ -144,3 +144,24 @@ const Transaction = mongoose.model('Transaction', transactionSchema);
 const SupportTicket = mongoose.model('SupportTicket', ticketSchema);
 
 module.exports = { User, Transaction, SupportTicket };
+const express = require('express');
+const mongoose = require('mongoose');
+
+const app = express();
+
+app.use(express.json());
+
+// Your authentication middleware must run
+// before walletRoutes and populate req.user.
+const walletRoutes = require('./walletRoutes');
+app.use('/api', walletRoutes);
+
+mongoose.connect(process.env.MONGODB_URI)
+    .then(() => {
+        console.log('MongoDB Connected');
+
+        app.listen(3000, () => {
+            console.log('SCT HelpChain Server Running');
+        });
+    })
+    .catch(err => console.error(err));
