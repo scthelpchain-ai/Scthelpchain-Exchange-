@@ -825,7 +825,180 @@ app.post("/api/payments/create", async (req, res) => {
       });
     }
 
-    console.error(error);
+    console
+
+require("dotenv").config();
+
+const express = require("express");
+const cors = require("cors");
+const helmet = require("helmet");
+const rateLimit = require("express-rate-limit");
+
+const app = express();
+
+app.use(helmet());
+app.use(cors({
+    origin: process.env.FRONTEND_URL || false
+}));
+app.use(express.json({ limit: "100kb" }));
+
+app.use("/api", rateLimit({
+    windowMs: 15 * 60 * 1000,
+    max: 100,
+    standardHeaders: true,
+    legacyHeaders: false
+}));
+
+const PORT = process.env.PORT || 5000;
+
+const API_BASE =
+    "https://api.blockchain.info/explorer-gateway-kt";
+
+const API_KEY = process.env.EXPLORER_API_KEY;
+
+// Only read-only endpoints from your YAML specification.
+const ALLOWED_ENDPOINTS = [
+    "/sol/blocks",
+    "/sol/block",
+    "/sol/block/transactions",
+    "/sol/transaction",
+    "/sol/transaction/instructions",
+    "/sol/transaction/raw",
+    "/sol/address",
+    "/sol/address/tokens",
+
+    "/btc/address",
+    "/btc/address/transactions",
+    "/btc/transaction",
+    "/btc/transactions",
+    "/btc/block",
+    "/btc/block/transactions",
+    "/btc/blocks",
+
+    "/bch/address",
+    "/bch/address/transactions",
+    "/bch/transaction",
+    "/bch/transactions",
+    "/bch/block",
+    "/bch/block/transactions",
+    "/bch/blocks",
+
+    "/eth/address",
+    "/eth/address/tokens",
+    "/eth/address/internal-transactions",
+    "/eth/transaction",
+    "/eth/blocks",
+    "/eth/block",
+    "/eth/block/transactions",
+
+    "/charts/hash-rate",
+    "/charts/avg-confirmation-time",
+    "/charts/total-bitcoins",
+    "/charts/difficulty",
+    "/charts/n-transactions",
+    "/charts/market-price",
+    "/charts/transaction-fees",
+    "/charts/n-transactions-per-block",
+    "/charts/avg-block-size",
+    "/charts/market-cap",
+    "/charts/blocks-size",
+    "/charts/n-transactions-total",
+    "/charts/utxo-count",
+    "/charts/n-unique-addresses",
+    "/charts/pools"
+];
+
+// Health check
+app.get("/", (req, res) => {
+    res.json({
+        project: "SCT HelpChain",
+        service: "Universal Blockchain Explorer",
+        status: "Running",
+        networks: ["BTC", "BCH", "ETH", "SOL"],
+        version: "1.0.0"
+    });
+});
+
+// API status
+app.get("/api/status", (req, res) => {
+    res.json({
+        status: "Online",
+        blockchainNetworks: 4,
+        explorerAPI: "Configured",
+        apiKeyConfigured: Boolean(API_KEY),
+        broadcastEnabled: false
+    });
+});
+
+// Blockchain Explorer proxy
+app.post("/api/explorer", async (req, res) => {
+    try {
+        const { endpoint, ...payload } = req.body || {};
+
+        if (!endpoint || typeof endpoint !== "string") {
+            return res.status(400).json({
+                success: false,
+                error: "Endpoint is required"
+            });
+        }
+
+        if (!ALLOWED_ENDPOINTS.includes(endpoint)) {
+            return res.status(403).json({
+                success: false,
+                error: "Endpoint not allowed"
+            });
+        }
+
+        if (!payload || typeof payload !== "object" ||
+            Array.isArray(payload)) {
+            return res.status(400).json({
+                success: false,
+                error: "Invalid request payload"
+            });
+        }
+
+        const headers = {
+            "Content-Type": "application/json"
+        };
+
+        if (API_KEY) {
+            headers["X-Explorer-Auth-Key"] = API_KEY;
+        }
+
+        const response = await fetch(
+            API_BASE + endpoint,
+            {
+                method: "POST",
+                headers,
+                body: JSON.stringify(payload),
+                signal: AbortSignal.timeout(15000)
+            }
+        );
+
+        const data = await response.json();
+
+        return res.status(response.status).json({
+            success: response.ok,
+            network: endpoint.split("/")[1],
+            data
+        });
+
+    } catch (error) {
+        console.error("Explorer API error:", error.message);
+
+        return res.status(502).json({
+            success: false,
+            error: "Blockchain Explorer service unavailable"
+        });
+    }
+});
+
+// Start server
+app.listen(PORT, () => {
+    console.log(
+        `SCT HelpChain Backend running on port ${PORT}`
+    );
+});
 
     res.status(500).json({
       success: false,
