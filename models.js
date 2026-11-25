@@ -164,4 +164,71 @@ mongoose.connect(process.env.MONGODB_URI)
             console.log('SCT HelpChain Server Running');
         });
     })
-    .catch(err => console.error(err));
+    .catch(err =>
+const mongoose = require("mongoose");
+
+const PaymentSchema = new mongoose.Schema({
+  orderId: {
+    type: String,
+    required: true,
+    unique: true
+  },
+
+  idempotencyKey: {
+    type: String,
+    required: true,
+    unique: true
+  },
+
+  customerName: {
+    type: String,
+    required: true
+  },
+
+  customerPhone: {
+    type: String,
+    required: true
+  },
+
+  amountPoisha: {
+    type: Number,
+    required: true,
+    min: 100
+  },
+
+  currency: {
+    type: String,
+    default: "BDT"
+  },
+
+  provider: {
+    type: String,
+    enum: ["bkash", "nagad", "bank"],
+    required: true
+  },
+
+  status: {
+    type: String,
+    enum: ["pending", "paid", "failed", "refunded"],
+    default: "pending"
+  },
+
+  providerTransactionId: {
+    type: String,
+    sparse: true,
+    unique: true
+  },
+
+  bankReference: String,
+  verifiedBy: String,
+  verifiedAt: Date,
+
+  purpose: {
+    type: String,
+    enum: ["donation", "education", "general"],
+    default: "general"
+  }
+
+}, { timestamps: true });
+
+module.exports = mongoose.model("Payment", PaymentSchema);
