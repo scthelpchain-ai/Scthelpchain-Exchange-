@@ -949,6 +949,12 @@ app.listen(PORT, () => {
   console.log(
     `SCT HelpChain Payment Server running on ${PORT}`
   );
-});
+});scthelpchain-payment/
+│
+├── server.js
+├── package.json
+├── .env
+└── models/
+    └── Payment.js
 
 }
