@@ -1154,7 +1154,7 @@ app.get("/api/ai/models", async (req, res) => {
       platform: "SCT HelpChain AI",
       models: response.data
     });
-  } catch (error) {
+  } catc
     res.status(error.response?.status || 500).json({
       success: false,
       message: "AI model service unavailable"
