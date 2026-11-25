@@ -1,0 +1,64 @@
+
+const AGENT = {
+  name: "SCT HelpChain AI Agent",
+  agentId: "FR-GC1Z4J7YAI",
+  reference: "FR-GC1Z4J7Y",
+
+  authority: "Habibur Rahman Antor",
+
+  greeting: "আসসালামু আলাইকুম। SCT HelpChain-এ আপনাকে স্বাগতম।",
+
+  payments: {
+    bkash: {
+      contact: process.env.BKASH_CONTACT,
+      provider: "bKash",
+      status: "PENDING_MERCHANT_APPROVAL"
+    },
+
+    nagad: {
+      contact: process.env.NAGAD_CONTACT,
+      provider: "Nagad",
+      status: "PENDING_MERCHANT_APPROVAL"
+    },
+
+    bank: {
+      provider: "Bank",
+      status: "PENDING_BANK_INTEGRATION"
+    }
+  },
+
+  livePaymentEnabled: false
+};
+
+function handleAgent(message) {
+  const text = String(message || "").toLowerCase();
+
+  if (
+    text.includes("salam") ||
+    text.includes("আসসালামু") ||
+    text.includes("hello")
+  ) {
+    return AGENT.greeting;
+  }
+
+  if (
+    text.includes("payment") ||
+    text.includes("পেমেন্ট") ||
+    text.includes("টাকা")
+  ) {
+    return {
+      agent: AGENT.name,
+      methods: ["bKash", "Nagad", "Bank"],
+      message: "আপনার পছন্দের পেমেন্ট মাধ্যম নির্বাচন করুন।",
+      livePaymentEnabled: false,
+      notice: "Merchant approval and server verification required."
+    };
+  }
+
+  return "SCT HelpChain AI Agent আপনাকে কীভাবে সাহায্য করতে পারে?";
+}
+
+module.exports = {
+  AGENT,
+  handleAgent
+};
