@@ -83,3 +83,64 @@ router.post('/wallet/transfer', async (req, res) => {
         res.status(500).json({ error: err.message });
     }
 });
+
+const mongoose = require('mongoose');
+
+// 1. User Schema
+const userSchema = new mongoose.Schema({
+    name: { type: String, required: true },
+    email: {
+        type: String,
+        required: true,
+        unique: true,
+        lowercase: true,
+        trim: true
+    },
+    password: { type: String, required: true, select: false },
+    wallet_balance: { type: Number, default: 0, min: 0 },
+    createdAt: { type: Date, default: Date.now }
+});
+
+// 2. Wallet Transaction Schema
+const transactionSchema = new mongoose.Schema({
+    sender: {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: 'User',
+        required: true
+    },
+    receiver: {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: 'User',
+        required: true
+    },
+    amount: { type: Number, required: true, min: 0.01 },
+    status: {
+        type: String,
+        enum: ['success', 'failed'],
+        default: 'success'
+    },
+    createdAt: { type: Date, default: Date.now }
+});
+
+// 3. Customer Support Ticket
+const ticketSchema = new mongoose.Schema({
+    user: {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: 'User',
+        required: true
+    },
+    subject: { type: String, required: true },
+    message: { type: String, required: true },
+    status: {
+        type: String,
+        enum: ['Open', 'Resolved'],
+        default: 'Open'
+    },
+    createdAt: { type: Date, default: Date.now }
+});
+
+const User = mongoose.model('User', userSchema);
+const Transaction = mongoose.model('Transaction', transactionSchema);
+const SupportTicket = mongoose.model('SupportTicket', ticketSchema);
+
+module.exports = { User, Transaction, SupportTicket };
