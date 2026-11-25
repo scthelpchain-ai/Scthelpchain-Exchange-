@@ -656,4 +656,299 @@ app.listen(PORT, () => {
     "jsonwebtoken": "^9.0.2",
     "mongoose": "^8.9.5"
   }
+require("dotenv").config();
+
+const express = require("express");
+const mongoose = require("mongoose");
+const helmet = require("helmet");
+const cors = require("cors");
+const crypto = require("crypto");
+const rateLimit = require("express-rate-limit");
+
+const Payment = require("./models/Payment");
+
+const app = express();
+
+app.use(helmet());
+app.use(cors({
+  origin: process.env.ALLOWED_ORIGIN || false
+}));
+app.use(express.json({ limit: "20kb" }));
+
+app.use("/api/", rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 100
+}));
+
+// Database connection
+mongoose.connect(process.env.MONGODB_URI)
+  .then(() => console.log("MongoDB Connected"))
+  .catch(err => {
+    console.error("Database connection failed:", err.message);
+    process.exit(1);
+  });
+
+// Health check
+app.get("/", (req, res) => {
+  res.json({
+    success: true,
+    platform: "SCT HelpChain",
+    service: "Payment Gateway",
+    version: "1.0.0"
+  });
+});
+
+// Admin authentication
+function adminAuth(req, res, next) {
+  const supplied = req.headers["x-admin-key"];
+  const expected = process.env.ADMIN_API_KEY;
+
+  if (!supplied || !expected) {
+    return res.status(401).json({
+      success: false,
+      message: "Unauthorized"
+    });
+  }
+
+  const a = Buffer.from(supplied);
+  const b = Buffer.from(expected);
+
+  if (a.length !== b.length ||
+      !crypto.timingSafeEqual(a, b)) {
+    return res.status(401).json({
+      success: false,
+      message: "Invalid admin key"
+    });
+  }
+
+  next();
+}
+
+// Create payment intent
+app.post("/api/payments/create", async (req, res) => {
+  try {
+    const {
+      customerName,
+      customerPhone,
+      amount,
+      provider,
+      purpose,
+      idempotencyKey
+    } = req.body;
+
+    if (
+      !customerName ||
+      !customerPhone ||
+      !idempotencyKey ||
+      !["bkash", "nagad", "bank"].includes(provider)
+    ) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid payment information"
+      });
+    }
+
+    const taka = Number(amount);
+
+    if (!Number.isFinite(taka) ||
+        taka < 1 ||
+        taka > 1000000 ||
+        Math.round(taka * 100) !== taka * 100) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid amount"
+      });
+    }
+
+    if (idempotencyKey.length < 16 ||
+        idempotencyKey.length > 100) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid idempotency key"
+      });
+    }
+
+    // Prevent duplicate requests
+    const existing = await Payment.findOne({
+      idempotencyKey
+    });
+
+    if (existing) {
+      return res.json({
+        success: true,
+        payment: existing
+      });
+    }
+
+    const orderId = "SCT-" +
+      crypto.randomUUID();
+
+    // Create a pending payment record.
+    // Real gateway integration must be added
+    // using the official provider documentation.
+    const payment = await Payment.create({
+      orderId,
+      idempotencyKey,
+      customerName,
+      customerPhone,
+      amountPoisha: Math.round(taka * 100),
+      provider,
+      purpose: purpose || "general",
+      status: "pending"
+    });
+
+    if (provider === "bkash" ||
+        provider === "nagad") {
+      return res.status(202).json({
+        success: true,
+        message: "Payment intent created. Official gateway integration is not activated.",
+        payment
+      });
+    }
+
+    res.status(201).json({
+      success: true,
+      message: "Bank transfer request created",
+      payment,
+      bankDetails: {
+        bankName: process.env.BANK_NAME || null,
+        accountName: process.env.BANK_ACCOUNT_NAME || null,
+        accountNumber: process.env.BANK_ACCOUNT_NUMBER || null
+      }
+    });
+
+  } catch (error) {
+    if (error.code === 11000) {
+      return res.status(409).json({
+        success: false,
+        message: "Duplicate payment request"
+      });
+    }
+
+    console.error(error);
+
+    res.status(500).json({
+      success: false,
+      message: "Payment creation failed"
+    });
+  }
+});
+
+// Customer checks payment status
+app.get("/api/payments/:orderId", async (req, res) => {
+  try {
+    const payment = await Payment.findOne({
+      orderId: req.params.orderId
+    }).select("-idempotencyKey -verifiedBy");
+
+    if (!payment) {
+      return res.status(404).json({
+        success: false,
+        message: "Payment not found"
+      });
+    }
+
+    res.json({
+      success: true,
+      payment
+    });
+
+  } catch (error) {
+    res.status(500).json({
+      success: false,
+      message: "Status check failed"
+    });
+  }
+});
+
+// Admin verifies a bank transfer
+app.post(
+  "/api/admin/payments/:orderId/verify-bank",
+  adminAuth,
+  async (req, res) => {
+    try {
+      const { bankReference } = req.body;
+
+      if (!bankReference ||
+          bankReference.length > 100) {
+        return res.status(400).json({
+          success: false,
+          message: "Valid bank reference required"
+        });
+      }
+
+      // Only approve after checking the actual
+      // bank statement or official bank confirmation.
+      const payment = await Payment.findOneAndUpdate(
+        {
+          orderId: req.params.orderId,
+          provider: "bank",
+          status: "pending"
+        },
+        {
+          $set: {
+            status: "paid",
+            bankReference,
+            verifiedBy: "admin",
+            verifiedAt: new Date()
+          }
+        },
+        { new: true }
+      );
+
+      if (!payment) {
+        return res.status(409).json({
+          success: false,
+          message: "Payment unavailable or already processed"
+        });
+      }
+
+      res.json({
+        success: true,
+        message: "Bank transfer manually verified",
+        payment
+      });
+
+    } catch (error) {
+      res.status(500).json({
+        success: false,
+        message: "Verification failed"
+      });
+    }
+  }
+);
+
+// Admin payment list
+app.get("/api/admin/payments", adminAuth,
+  async (req, res) => {
+    try {
+      const payments = await Payment.find()
+        .sort({ createdAt: -1 })
+        .limit(100);
+
+      res.json({
+        success: true,
+        payments
+      });
+
+    } catch (error) {
+      res.status(500).json({
+        success: false,
+        message: "Could not load payments"
+      });
+    }
+  }
+);
+
+// Do not mark bKash or Nagad payments as paid
+// until official server-side verification exists.
+
+const PORT = process.env.PORT || 5000;
+
+app.listen(PORT, () => {
+  console.log(
+    `SCT HelpChain Payment Server running on ${PORT}`
+  );
+});
+
 }
