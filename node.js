@@ -413,4 +413,17 @@ app.listen(PORT, () => {
     "jsonwebtoken": "^9.0.2",
     "mongoose": "^8.9.5"
   }
-}
+}SCT HELPCHAIN
+     |
+     v
+Node.js + Express
+     |
+     +---- MongoDB
+     |
+     +---- Blockchain API Gateway
+               |
+               +---- Bitcoin (BTC)
+               +---- Bitcoin Cash (BCH)
+               +---- Ethereum (ETH)
+               +---- Solana (SOL)
+               +---- Blockchain Charts
