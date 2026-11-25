@@ -35,3 +35,8 @@ PORT=5000
 EXPLORER_API_KEY=YOUR_REAL_API_KEY
 
 FRONTEND_URL=http://localhost:3000
+
+OPENAI_API_KEY=your_new_openai_key
+OPENAI_MODEL=your_available_model_id
+AA_API_KEY=your_artificial_analysis_key
+PORT=3000
