@@ -1,3 +1,11 @@
 // Inside your frontend login success handler:
 localStorage.setItem('token', data.token);
 localStorage.setItem('userId', data.userId);
+curl -X POST http://localhost:5000/api/explorer \
+-H "Content-Type: application/json" \
+-d '{
+  "endpoint": "/sol/address",
+  "network": "SOL",
+  "address": "YOUR_SOLANA_ADDRESS",
+  "limit": 10
+}'
