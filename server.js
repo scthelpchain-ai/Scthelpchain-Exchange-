@@ -957,4 +957,38 @@ app.listen(PORT, () => {
 └── models/
     └── Payment.js
 
+const express = require("express");
+const axios = require("axios");
+require("dotenv").config();
+
+const app = express();
+
+app.get("/api/ai/models", async (req, res) => {
+  try {
+    const response = await axios.get(
+      "https://artificialanalysis.ai/api/v2/language/models",
+      {
+        headers: {
+          "x-api-key": process.env.ARTIFICIAL_ANALYSIS_API_KEY,
+          "Accept": "application/json"
+        },
+        timeout: 15000
+      }
+    );
+
+    res.json({
+      success: true,
+      platform: "SCT HelpChain AI",
+      models: response.data
+    });
+  } catch (error) {
+    res.status(error.response?.status || 500).json({
+      success: false,
+      message: "AI model service unavailable"
+    });
+  }
+});
+
+module.exports = app;
+
 }
