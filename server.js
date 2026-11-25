@@ -1147,6 +1147,20 @@ app.get("/api/ai/models", async (req, res) => {
         },
         timeout: 15000
       }
+import os
+
+tools = [
+    {
+        "type": "mcp",
+        "server_label": "artificial-analysis",
+        "server_url": "https://mcp.artificialanalysis.ai/mcp",
+        "headers": {
+            "x-api-key": os.environ["AA_API_KEY"]
+        },
+        "require_approval": "always"
+    }
+]
+
     );
 
     res.json({
