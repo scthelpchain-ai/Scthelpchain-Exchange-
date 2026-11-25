@@ -2659,3 +2659,96 @@ window.onload = function() {
         document.getElementById("appApproveAmt").value = "";
     }
 </script>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SCT HelpChain AI Model Hub</title>
+<style>
+body {
+  margin: 0;
+  padding: 20px;
+  background: #101827;
+  color: white;
+  font-family: Arial, sans-serif;
+}
+.container {
+  max-width: 900px;
+  margin: auto;
+}
+h1 { color: #38d9a9; }
+.card {
+  background: #1d293b;
+  padding: 20px;
+  margin: 15px 0;
+  border-radius: 12px;
+}
+input {
+  width: 95%;
+  padding: 12px;
+  border-radius: 8px;
+  border: 0;
+}
+.stat {
+  color: #38d9a9;
+  font-weight: bold;
+}
+</style>
+</head>
+<body>
+<div class="container">
+<h1>SCT HelpChain AI</h1>
+<p>Global AI Model Intelligence Hub</p>
+
+<input id="search" placeholder="Search AI Models...">
+
+<div id="models"></div>
+</div>
+
+<script>
+const models = [{
+ name: "GLM-5.3 (Max)",
+ creator: "Z AI",
+ intelligence: 31.7,
+ coding: null,
+ speed: 80.07,
+ input: 1.40,
+ output: 4.40,
+ finance: 42.1,
+ strategy: 47.4,
+ healthcare: 39.3,
+ engineering: 37.6
+}];
+
+function render(list) {
+ document.getElementById("models").innerHTML =
+ list.map(m => `
+ <div class="card">
+ <h2>${m.name}</h2>
+ <p>Creator: ${m.creator}</p>
+ <p>Intelligence: <span class="stat">${m.intelligence}</span></p>
+ <p>Output Speed: ${m.speed} tokens/sec</p>
+ <p>Finance Index: ${m.finance}</p>
+ <p>Strategy Index: ${m.strategy}</p>
+ <p>Healthcare Index: ${m.healthcare}</p>
+ <p>Engineering Index: ${m.engineering}</p>
+ <p>Input: $${m.input}/1M tokens</p>
+ <p>Output: $${m.output}/1M tokens</p>
+ </div>
+ `).join("");
+}
+
+document.getElementById("search").addEventListener(
+ "input", e => {
+ render(models.filter(m =>
+ m.name.toLowerCase().includes(
+ e.target.value.toLowerCase()
+ )));
+});
+
+render(models);
+</script>
+</body>
+</html>
+
