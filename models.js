@@ -232,3 +232,7 @@ const PaymentSchema = new mongoose.Schema({
 }, { timestamps: true });
 
 module.exports = mongoose.model("Payment", PaymentSchema);
+
+curl -X GET "https://artificialanalysis.ai/api/v2/language/models" \
+  -H "x-api-key: YOUR_API_KEY" \
+  -H "Accept: application/json"
