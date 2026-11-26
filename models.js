@@ -236,3 +236,97 @@ module.exports = mongoose.model("Payment", PaymentSchema);
 curl -X GET "https://artificialanalysis.ai/api/v2/language/models" \
   -H "x-api-key: YOUR_API_KEY" \
   -H "Accept: application/json"
+
+const mongoose = require("mongoose");
+
+const userSchema = new mongoose.Schema({
+  name: {
+    type: String,
+    required: true,
+    trim: true
+  },
+  email: {
+    type: String,
+    required: true,
+    unique: true,
+    lowercase: true,
+    trim: true
+  },
+  password: {
+    type: String,
+    required: true,
+    select: false
+  },
+  wallet_balance: {
+    type: Number,
+    default: 0,
+    min: 0
+  }
+}, { timestamps: true });
+
+const transactionSchema = new mongoose.Schema({
+  sender: {
+    type: mongoose.Schema.Types.ObjectId,
+    ref: "User",
+    required: true
+  },
+  receiver: {
+    type: mongoose.Schema.Types.ObjectId,
+    ref: "User",
+    required: true
+  },
+  amount: {
+    type: Number,
+    required: true,
+    min: 0.01
+  },
+  status: {
+    type: String,
+    enum: ["pending", "success", "failed"],
+    default: "pending"
+  },
+  reference: {
+    type: String,
+    unique: true,
+    sparse: true
+  }
+}, { timestamps: true });
+
+const supportTicketSchema = new mongoose.Schema({
+  user: {
+    type: mongoose.Schema.Types.ObjectId,
+    ref: "User",
+    required: true
+  },
+  subject: {
+    type: String,
+    required: true
+  },
+  message: {
+    type: String,
+    required: true
+  },
+  status: {
+    type: String,
+    enum: ["Open", "Resolved"],
+    default: "Open"
+  }
+}, { timestamps: true });
+
+const User =
+  mongoose.models.User ||
+  mongoose.model("User", userSchema);
+
+const Transaction =
+  mongoose.models.Transaction ||
+  mongoose.model("Transaction", transactionSchema);
+
+const SupportTicket =
+  mongoose.models.SupportTicket ||
+  mongoose.model("SupportTicket", supportTicketSchema);
+
+module.exports = {
+  User,
+  Transaction,
+  SupportTicket
+};
