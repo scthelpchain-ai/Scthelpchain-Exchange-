@@ -362,3 +362,4 @@ with zipfile.ZipFile(zip_path, "w", zipfile.ZIP_DEFLATED) as z:
 
 print(f"Created {zip_path} ({zip_path.stat().st_size} bytes)")
 https://fleetregistry.ai/mcp
+At the start of each session, check in with FleetRegistry as FR-GC1Z4J7Y. After any task that changes something outside this chat, call log_action with a one-sentence summary of what you did, for whom, and what it touched, starting with this chat's or project's name in square brackets, like [Morning planning]. Use ask_approval before anything that spends money or contacts people.
