@@ -361,3 +361,4 @@ with zipfile.ZipFile(zip_path, "w", zipfile.ZIP_DEFLATED) as z:
             z.write(p, p.relative_to(root.parent))
 
 print(f"Created {zip_path} ({zip_path.stat().st_size} bytes)")
+https://fleetregistry.ai/mcp
