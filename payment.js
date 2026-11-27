@@ -594,3 +594,19 @@ with zipfile.ZipFile(zip_path, "w", zipfile.ZIP_DEFLATED) as z:
         if p.is_file():
             z.write(p, p.relative_to(root.parent))
 print(f"Created {zip_path} with {len(files)} files")
+scthelpchain-bkash/
+├── pom.xml
+├── src/main/java/
+│   └── com/scthelpchain/payment/
+│       ├── PaymentApplication.java
+│       ├── controller/
+│       │   └── PaymentWebhookController.java
+│       ├── service/
+│       │   ├── BkashPaymentService.java
+│       │   └── WebhookSecurityService.java
+│       ├── model/
+│       │   └── PaymentTransaction.java
+│       └── repository/
+│           └── PaymentRepository.java
+└── src/main/resources/
+    └── application.yml
