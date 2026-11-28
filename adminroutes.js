@@ -1,4 +1,383 @@
-   <!doctype html>
+ from pathlib import Path
+
+content = r"""'use strict';
+
+/**
+ * SCT HelpChain administration routes.
+ *
+ * These routes match the models.js schemas currently supplied:
+ * User, Payment, Transaction, SupportTicket.
+ *
+ * Security:
+ * - authenticate must verify the session/JWT and populate req.user.
+ * - Admin routes are read-only for financial records.
+ * - No route changes wallet balances, marks payments paid, or transfers funds.
+ * - Only a superadmin can change ordinary user roles/account status.
+ * - A superadmin cannot promote another account to superadmin through this API.
+ *
+ * Mount:
+ *   const { createAdminRouter } = require('./adminRoutes');
+ *   app.use('/api/admin', createAdminRouter({ authenticate }));
+ */
+
+const express = require('express');
+const mongoose = require('mongoose');
+const { User, Payment, Transaction, SupportTicket } = require('./models');
+
+const USER_ROLES = new Set(['user', 'support', 'admin']);
+const ACCOUNT_STATUSES = new Set(['active', 'suspended', 'pending']);
+const TICKET_STATUSES = new Set(['Open', 'In Progress', 'Resolved', 'Closed']);
+
+function currentAdmin(req) {
+  const id = req.user && (req.user.id || req.user._id);
+  if (!id || !mongoose.isValidObjectId(id)) return null;
+  return {
+    id: new mongoose.Types.ObjectId(id),
+    role: req.user.role
+  };
+}
+
+function requireAdmin(req, res, next) {
+  const actor = currentAdmin(req);
+  if (!actor || !['admin', 'superadmin'].includes(actor.role)) {
+    return res.status(403).json({ error: 'Administrator access required.' });
+  }
+  req.adminActor = actor;
+  return next();
+}
+
+function requireSuperAdmin(req, res, next) {
+  const actor = currentAdmin(req);
+  if (!actor || actor.role !== 'superadmin') {
+    return res.status(403).json({ error: 'Superadmin access required.' });
+  }
+  req.adminActor = actor;
+  return next();
+}
+
+function pagination(query) {
+  const rawPage = Number.parseInt(query.page, 10);
+  const rawLimit = Number.parseInt(query.limit, 10);
+  const page = Number.isInteger(rawPage) && rawPage > 0 ? Math.min(rawPage, 1_000_000) : 1;
+  const limit = Number.isInteger(rawLimit) && rawLimit > 0 ? Math.min(rawLimit, 100) : 20;
+  return { page, limit, skip: (page - 1) * limit };
+}
+
+function audit(req, action, targetType, targetId, details = {}) {
+  // Configure req.log as a structured, access-controlled, durable logger in
+  // production. This is not a substitute for a separately persisted audit log.
+  req.log?.info?.({
+    audit: true,
+    actorId: String(req.adminActor.id),
+    actorRole: req.adminActor.role,
+    action,
+    targetType,
+    targetId: String(targetId),
+    details,
+    occurredAt: new Date().toISOString()
+  }, 'admin action');
+}
+
+function createAdminRouter({ authenticate }) {
+  if (typeof authenticate !== 'function') {
+    throw new TypeError('createAdminRouter requires authenticate middleware.');
+  }
+
+  const router = express.Router();
+  router.use(authenticate, requireAdmin);
+
+  // Dashboard totals. Financial totals are reported as recorded values only;
+  // they are not proof of reconciled or withdrawable funds.
+  router.get('/overview', async (req, res) => {
+    try {
+      const [
+        totalUsers,
+        activeUsers,
+        pendingPayments,
+        paidPayments,
+        openTickets,
+        successfulInternalTransfers
+      ] = await Promise.all([
+        User.countDocuments(),
+        User.countDocuments({ accountStatus: 'active' }),
+        Payment.countDocuments({ status: 'pending' }),
+        Payment.countDocuments({ status: 'paid' }),
+        SupportTicket.countDocuments({ status: { $in: ['Open', 'In Progress'] } }),
+        Transaction.countDocuments({ status: 'success' })
+      ]);
+
+      return res.json({
+        users: { total: totalUsers, active: activeUsers },
+        payments: { pending: pendingPayments, paid: paidPayments },
+        support: { open: openTickets },
+        internalTransfers: { successfulCount: successfulInternalTransfers },
+        financialNotice: 'Counts reflect database records; reconcile with provider statements and the financial ledger.'
+      });
+    } catch (error) {
+      req.log?.error?.({ err: error }, 'admin overview failed');
+      return res.status(500).json({ error: 'Unable to load administration overview.' });
+    }
+  });
+
+  // User directory: no password hashes, tokens, or wallet mutation controls.
+  router.get('/users', async (req, res) => {
+    try {
+      const { page, limit, skip } = pagination(req.query);
+      const filter = {};
+
+      if (typeof req.query.status === 'string' && ACCOUNT_STATUSES.has(req.query.status)) {
+        filter.accountStatus = req.query.status;
+      }
+      if (typeof req.query.role === 'string' && USER_ROLES.has(req.query.role)) {
+        filter.role = req.query.role;
+      }
+      if (typeof req.query.q === 'string' && req.query.q.trim()) {
+        const escaped = req.query.q.trim().slice(0, 80).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        filter.$or = [
+          { name: { $regex: escaped, $options: 'i' } },
+          { email: { $regex: escaped, $options: 'i' } }
+        ];
+      }
+
+      const [users, total] = await Promise.all([
+        User.find(filter)
+          .sort({ createdAt: -1 })
+          .skip(skip)
+          .limit(limit)
+          .select('name email role accountStatus createdAt updatedAt')
+          .lean(),
+        User.countDocuments(filter)
+      ]);
+
+      return res.json({ users, pagination: { page, limit, total } });
+    } catch (error) {
+      req.log?.error?.({ err: error }, 'admin user list failed');
+      return res.status(500).json({ error: 'Unable to retrieve users.' });
+    }
+  });
+
+  // Change ordinary account role/status. Superadmin only.
+  router.patch('/users/:userId/access', requireSuperAdmin, async (req, res) => {
+    if (!mongoose.isValidObjectId(req.params.userId)) {
+      return res.status(400).json({ error: 'Invalid userId.' });
+    }
+
+    const { role, accountStatus } = req.body || {};
+    const update = {};
+
+    if (role !== undefined) {
+      if (!USER_ROLES.has(role)) {
+        return res.status(400).json({
+          error: 'Role must be user, support, or admin. Superadmin promotion is disabled here.'
+        });
+      }
+      update.role = role;
+    }
+    if (accountStatus !== undefined) {
+      if (!ACCOUNT_STATUSES.has(accountStatus)) {
+        return res.status(400).json({ error: 'Invalid accountStatus.' });
+      }
+      update.accountStatus = accountStatus;
+    }
+    if (Object.keys(update).length === 0) {
+      return res.status(400).json({ error: 'Provide role and/or accountStatus.' });
+    }
+
+    try {
+      const target = await User.findById(req.params.userId)
+        .select('_id role accountStatus');
+
+      if (!target) return res.status(404).json({ error: 'User not found.' });
+      if (String(target._id) === String(req.adminActor.id)) {
+        return res.status(409).json({ error: 'You cannot change your own access.' });
+      }
+      if (target.role === 'superadmin') {
+        return res.status(409).json({ error: 'Superadmin accounts cannot be changed here.' });
+      }
+
+      const updated = await User.findByIdAndUpdate(
+        target._id,
+        { $set: update },
+        { new: true, runValidators: true }
+      ).select('name email role accountStatus');
+
+      audit(req, 'user_access_updated', 'User', target._id, update);
+      return res.json({ user: updated });
+    } catch (error) {
+      req.log?.error?.({ err: error }, 'admin user access update failed');
+      return res.status(500).json({ error: 'Unable to update user access.' });
+    }
+  });
+
+  // Payment monitoring only. Provider-verified webhook is the source of truth.
+  router.get('/payments', async (req, res) => {
+    try {
+      const { page, limit, skip } = pagination(req.query);
+      const filter = {};
+      const validProviders = ['bkash', 'nagad', 'bank', 'card'];
+      const validStatuses = ['pending', 'paid', 'failed', 'refunded', 'cancelled'];
+
+      if (validProviders.includes(req.query.provider)) filter.provider = req.query.provider;
+      if (validStatuses.includes(req.query.status)) filter.status = req.query.status;
+
+      const [payments, total] = await Promise.all([
+        Payment.find(filter)
+          .sort({ createdAt: -1 })
+          .skip(skip)
+          .limit(limit)
+          .select('orderId customer customerName amountPoisha currency provider status purpose providerTransactionId verifiedAt createdAt')
+          .lean(),
+        Payment.countDocuments(filter)
+      ]);
+
+      return res.json({ payments, pagination: { page, limit, total } });
+    } catch (error) {
+      req.log?.error?.({ err: error }, 'admin payment list failed');
+      return res.status(500).json({ error: 'Unable to retrieve payment records.' });
+    }
+  });
+
+  // Internal wallet ledger history is read-only to administrators.
+  router.get('/transactions', async (req, res) => {
+    try {
+      const { page, limit, skip } = pagination(req.query);
+      const filter = {};
+      const statuses = ['pending', 'success', 'failed', 'reversed'];
+
+      if (statuses.includes(req.query.status)) filter.status = req.query.status;
+      if (typeof req.query.userId === 'string' && mongoose.isValidObjectId(req.query.userId)) {
+        const userId = new mongoose.Types.ObjectId(req.query.userId);
+        filter.$or = [{ sender: userId }, { receiver: userId }];
+      }
+
+      const [transactions, total] = await Promise.all([
+        Transaction.find(filter)
+          .sort({ createdAt: -1 })
+          .skip(skip)
+          .limit(limit)
+          .select('sender receiver amountPoisha currency status reference description createdAt completedAt')
+          .populate('sender', 'name email')
+          .populate('receiver', 'name email')
+          .lean(),
+        Transaction.countDocuments(filter)
+      ]);
+
+      return res.json({ transactions, pagination: { page, limit, total } });
+    } catch (error) {
+      req.log?.error?.({ err: error }, 'admin transaction list failed');
+      return res.status(500).json({ error: 'Unable to retrieve transaction records.' });
+    }
+  });
+
+  // Support ticket queue and controlled ticket updates.
+  router.get('/support-tickets', async (req, res) => {
+    try {
+      const { page, limit, skip } = pagination(req.query);
+      const filter = {};
+      if (TICKET_STATUSES.has(req.query.status)) filter.status = req.query.status;
+
+      const [tickets, total] = await Promise.all([
+        SupportTicket.find(filter)
+          .sort({ createdAt: -1 })
+          .skip(skip)
+          .limit(limit)
+          .populate('user', 'name email')
+          .populate('assignedTo', 'name email')
+          .lean(),
+        SupportTicket.countDocuments(filter)
+      ]);
+
+      return res.json({ tickets, pagination: { page, limit, total } });
+    } catch (error) {
+      req.log?.error?.({ err: error }, 'admin support ticket list failed');
+      return res.status(500).json({ error: 'Unable to retrieve support tickets.' });
+    }
+  });
+
+  router.patch('/support-tickets/:ticketId', async (req, res) => {
+    if (!mongoose.isValidObjectId(req.params.ticketId)) {
+      return res.status(400).json({ error: 'Invalid ticketId.' });
+    }
+
+    const { status, assignedTo, resolutionNote } = req.body || {};
+    const update = {};
+
+    if (status !== undefined) {
+      if (!TICKET_STATUSES.has(status)) {
+        return res.status(400).json({ error: 'Invalid support ticket status.' });
+      }
+      update.status = status;
+      if (status === 'Resolved' || status === 'Closed') update.resolvedAt = new Date();
+      else update.resolvedAt = null;
+    }
+    if (assignedTo !== undefined) {
+      if (assignedTo !== null && !mongoose.isValidObjectId(assignedTo)) {
+        return res.status(400).json({ error: 'assignedTo must be a valid user ID or null.' });
+      }
+      if (assignedTo === null) {
+        update.$unset = { assignedTo: 1 };
+      } else {
+        const assignee = await User.findOne({
+          _id: assignedTo,
+          role: { $in: ['support', 'admin', 'superadmin'] },
+          accountStatus: 'active'
+        }).select('_id');
+        if (!assignee) return res.status(400).json({ error: 'Active support/admin assignee not found.' });
+        update.assignedTo = assignee._id;
+      }
+    }
+    if (resolutionNote !== undefined) {
+      if (typeof resolutionNote !== 'string' || resolutionNote.length > 2000) {
+        return res.status(400).json({ error: 'resolutionNote must be a string up to 2000 characters.' });
+      }
+      update.resolutionNote = resolutionNote.trim();
+    }
+    if (Object.keys(update).length === 0) {
+      return res.status(400).json({ error: 'No valid ticket updates supplied.' });
+    }
+
+    try {
+      const mongoUpdate = update.$unset
+        ? { $set: { ...update, $unset: undefined }, $unset: update.$unset }
+        : { $set: update };
+      delete mongoUpdate.$set.$unset;
+
+      const ticket = await SupportTicket.findByIdAndUpdate(
+        req.params.ticketId,
+        mongoUpdate,
+        { new: true, runValidators: true }
+      ).populate('user', 'name email').populate('assignedTo', 'name email');
+
+      if (!ticket) return res.status(404).json({ error: 'Support ticket not found.' });
+
+      audit(req, 'support_ticket_updated', 'SupportTicket', ticket._id, {
+        status,
+        assignedTo: assignedTo === undefined ? undefined : String(assignedTo),
+        resolutionNoteChanged: resolutionNote !== undefined
+      });
+      return res.json({ ticket });
+    } catch (error) {
+      req.log?.error?.({ err: error }, 'admin support ticket update failed');
+      return res.status(500).json({ error: 'Unable to update support ticket.' });
+    }
+  });
+
+  // Explicitly deny any attempt to use an admin endpoint to alter balances.
+  router.patch('/users/:userId/wallet', (req, res) => {
+    return res.status(403).json({
+      error: 'Direct wallet balance edits are disabled. Use reconciled, approved ledger workflows.'
+    });
+  });
+
+  return router;
+}
+
+module.exports = { createAdminRouter };
+"""
+path = Path("/mnt/data/adminRoutes.js")
+path.write_text(content, encoding="utf-8")
+print(f"Created {path} ({path.stat().st_size} bytes)")
+  <!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
@@ -170,7 +549,7 @@ function createPaymentRouter({ authenticate, providers = {} }) {
     const adapter = providers[provider];
     if (!adapter || typeof adapter.createCheckout !== 'function') {
       return res.status(503).json({
-        error: `${provider} is not configured. No payment has been initiated.`
+        `${provider} is not configured. No payment has been initiated.`
       });
     }
 
