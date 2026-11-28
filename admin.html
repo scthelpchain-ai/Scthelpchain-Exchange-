@@ -1,6 +1,260 @@
 <!DOCTYPE html>
 <html lang="en">
+<head>from pathlib import Path
+
+html = r'''<!DOCTYPE html>
+<html lang="en">
 <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="SCT HelpChain administration dashboard">
+  <title>SCT HelpChain | Master Admin</title>
+  <style>
+    :root{--bg:#0b1220;--panel:#121d30;--panel2:#17243a;--line:#2a3b55;--text:#e8eef8;--muted:#9fb0c8;--blue:#38bdf8;--green:#34d399;--amber:#fbbf24;--red:#fb7185}
+    *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 system-ui,Segoe UI,Arial,sans-serif}
+    header{padding:22px clamp(16px,4vw,42px);border-bottom:1px solid var(--line);background:#0e192b}
+    header h1{margin:0;font-size:clamp(22px,3vw,30px)}header p{margin:5px 0 0;color:var(--muted)}
+    main{max-width:1250px;margin:auto;padding:24px clamp(14px,3vw,30px) 48px}
+    .notice{border:1px solid #7c5b1b;background:#302710;color:#ffdfa0;padding:13px 15px;border-radius:10px;margin-bottom:20px}
+    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;margin:18px 0}
+    .card{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:18px;min-width:0}
+    .metric small,.muted{color:var(--muted)}.metric strong{display:block;font-size:25px;margin-top:5px}
+    h2{font-size:19px;margin:0 0 13px}h3{font-size:16px;margin:0 0 10px}
+    .section{margin-top:18px}.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+    input,select,textarea{width:100%;background:#0c1728;border:1px solid var(--line);border-radius:8px;color:var(--text);padding:11px;font:inherit}
+    label{display:block;color:var(--muted);font-size:13px;margin:10px 0 5px}
+    button{border:0;border-radius:8px;padding:10px 14px;background:#087eae;color:white;font-weight:700;cursor:pointer}
+    button.secondary{background:#33445e}button:focus,input:focus,select:focus,textarea:focus{outline:2px solid var(--blue);outline-offset:2px}
+    button:disabled{opacity:.55;cursor:not-allowed}
+    .status{font-size:13px;color:var(--muted);margin-top:10px;min-height:20px}
+    .pill{display:inline-block;padding:3px 8px;border-radius:20px;font-size:12px;background:#173d35;color:#a7f3d0}
+    .pill.pending{background:#493817;color:#fde68a}.pill.off{background:#492532;color:#fecdd3}
+    .table-wrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:650px}th,td{text-align:left;padding:11px;border-bottom:1px solid var(--line);font-size:13px}th{color:#9edfff;background:var(--panel2)}
+    .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+    footer{text-align:center;color:var(--muted);padding:24px;border-top:1px solid var(--line)}
+    .small{font-size:12px;color:var(--muted)}.danger{color:#fecdd3}
+  </style>
+</head>
+<body>
+<header>
+  <h1>SCT HelpChain — Master Admin Dashboard</h1>
+  <p>Charity • AI Madrasa • Member Services • Payment Record Oversight</p>
+</header>
+<main>
+  <div class="notice">
+    <strong>Security notice:</strong> This is a front-end administration interface, not a live payment or wallet system.
+    No real funds are moved, no balances are credited, and no payment is approved by this page.
+    Connect a properly authenticated server before production use.
+  </div>
+
+  <section class="grid" aria-label="Dashboard summary">
+    <article class="card metric"><small>Registered members</small><strong id="memberCount">—</strong><span class="small">Awaiting secure API data</span></article>
+    <article class="card metric"><small>Donation records</small><strong id="donationCount">—</strong><span class="small">Awaiting secure API data</span></article>
+    <article class="card metric"><small>Payment reviews</small><strong id="paymentCount">—</strong><span class="small">Awaiting secure API data</span></article>
+    <article class="card metric"><small>System health</small><strong id="systemHealth">Not connected</strong><span class="small">Backend status is not verified</span></article>
+  </section>
+
+  <section class="card section">
+    <h2>Administrator sign-in</h2>
+    <p class="muted">Authentication must be performed by your server. Do not put passwords, API keys, or master codes in this HTML file.</p>
+    <form id="loginForm">
+      <label for="adminEmail">Administrator email</label>
+      <input id="adminEmail" type="email" autocomplete="username" required placeholder="admin@example.org">
+      <label for="adminPassword">Password</label>
+      <input id="adminPassword" type="password" autocomplete="current-password" required>
+      <div class="row"><button type="submit">Sign in through backend</button><button class="secondary" type="button" id="logoutBtn">Sign out</button></div>
+      <div id="authStatus" class="status" role="status">Not authenticated.</div>
+    </form>
+  </section>
+
+  <div class="two section">
+    <section class="card">
+      <h2>Member management</h2>
+      <p class="muted">Member records must be loaded from the authenticated API.</p>
+      <label for="memberSearch">Search member ID or email</label>
+      <input id="memberSearch" placeholder="Search records">
+      <button type="button" id="loadMembers">Load members</button>
+      <div id="memberStatus" class="status" role="status">No member data loaded.</div>
+    </section>
+    <section class="card">
+      <h2>AI Madrasa management</h2>
+      <p class="muted">Manage course catalogue, learning resources, and student support after administrator sign-in.</p>
+      <label for="courseNotice">Course / learning announcement</label>
+      <textarea id="courseNotice" rows="3" placeholder="Write an announcement for review"></textarea>
+      <button type="button" id="saveCourseNotice">Submit announcement to backend</button>
+      <div id="courseStatus" class="status" role="status">Not submitted.</div>
+    </section>
+  </div>
+
+  <section class="card section">
+    <h2>Charity and donation records</h2>
+    <p class="muted">This section displays recorded donations only. Verify transactions with the payment provider before updating records.</p>
+    <div class="row"><button type="button" id="loadDonations">Load donation records</button><span class="small">No payment credentials are stored in this page.</span></div>
+    <div id="donationStatus" class="status" role="status">No records loaded.</div>
+    <div class="table-wrap"><table><thead><tr><th>Reference</th><th>Donor</th><th>Method</th><th>Amount</th><th>Status</th></tr></thead><tbody id="donationRows"><tr><td colspan="5" class="muted">No data available.</td></tr></tbody></table></div>
+  </section>
+
+  <section class="card section">
+    <h2>Payment review queue</h2>
+    <p class="muted">Review metadata only. This interface deliberately has no approve, transfer, withdraw, or balance-credit control.</p>
+    <button type="button" id="loadPayments">Load payment review queue</button>
+    <div id="paymentStatus" class="status" role="status">No payment data loaded.</div>
+    <div class="table-wrap"><table><thead><tr><th>Reference</th><th>Member</th><th>Provider</th><th>Amount</th><th>Review status</th></tr></thead><tbody id="paymentRows"><tr><td colspan="5" class="muted">No data available.</td></tr></tbody></table></div>
+  </section>
+
+  <section class="card section">
+    <h2>Security and audit</h2>
+    <ul class="muted">
+      <li>Use server-side role-based access control (RBAC) and multi-factor authentication.</li>
+      <li>Keep payment-provider secrets and signing keys in server environment variables or a secrets manager.</li>
+      <li>Verify payment webhooks using provider signatures and prevent replay with unique event IDs.</li>
+      <li>Record administrator actions in an append-only audit log.</li>
+      <li>Never promise fixed or guaranteed investment returns. This dashboard does not provide investment products.</li>
+    </ul>
+    <button type="button" id="loadAudit">Load audit log</button>
+    <div id="auditStatus" class="status" role="status">No audit data loaded.</div>
+  </section>
+</main>
+<footer>SCT HelpChain • Admin interface scaffold • Configure and security-test the backend before deployment</footer>
+
+<script>
+'use strict';
+
+/*
+ * Configure this URL to your own HTTPS backend.
+ * Expected routes:
+ * POST /api/admin/login
+ * POST /api/admin/logout
+ * GET  /api/admin/members
+ * GET  /api/admin/donations
+ * GET  /api/admin/payments
+ * GET  /api/admin/audit
+ * POST /api/admin/announcements
+ *
+ * The server must enforce authentication, authorization, validation, CSRF
+ * protection (for cookie sessions), rate limits, and audit logging.
+ */
+const API_BASE = '/api';
+
+async function apiRequest(path, options = {}) {
+  const response = await fetch(`${API_BASE}${path}`, {
+    credentials: 'same-origin',
+    headers: { 'Accept': 'application/json', ...(options.body ? {'Content-Type':'application/json'} : {}), ...(options.headers || {}) },
+    ...options
+  });
+  if (!response.ok) {
+    const message = response.status === 401 ? 'Please sign in again.' :
+      response.status === 403 ? 'Your account is not authorized for this action.' :
+      `Backend request failed (${response.status}).`;
+    throw new Error(message);
+  }
+  if (response.status === 204) return null;
+  return response.json();
+}
+
+function setStatus(id, message, isError = false) {
+  const node = document.getElementById(id);
+  node.textContent = message;
+  node.classList.toggle('danger', isError);
+}
+function safeCell(value) {
+  const td = document.createElement('td');
+  td.textContent = value == null ? '—' : String(value);
+  return td;
+}
+function renderRows(targetId, rows, fields, emptyMessage) {
+  const body = document.getElementById(targetId);
+  body.replaceChildren();
+  if (!Array.isArray(rows) || rows.length === 0) {
+    const tr = document.createElement('tr'), td = document.createElement('td');
+    td.colSpan = fields.length; td.className = 'muted'; td.textContent = emptyMessage;
+    tr.append(td); body.append(tr); return;
+  }
+  rows.forEach(row => {
+    const tr = document.createElement('tr');
+    fields.forEach(field => tr.append(safeCell(row[field])));
+    body.append(tr);
+  });
+}
+async function loadList(path, statusId, tableId, fields, label) {
+  try {
+    const data = await apiRequest(path);
+    const rows = Array.isArray(data) ? data : (data && Array.isArray(data.items) ? data.items : []);
+    renderRows(tableId, rows, fields, `No ${label} found.`);
+    setStatus(statusId, `${rows.length} ${label} record(s) loaded.`);
+  } catch (error) {
+    setStatus(statusId, error.message, true);
+  }
+}
+
+document.getElementById('loginForm').addEventListener('submit', async event => {
+  event.preventDefault();
+  setStatus('authStatus', 'Signing in…');
+  try {
+    await apiRequest('/admin/login', {
+      method: 'POST',
+      body: JSON.stringify({
+        email: document.getElementById('adminEmail').value.trim(),
+        password: document.getElementById('adminPassword').value
+      })
+    });
+    document.getElementById('adminPassword').value = '';
+    setStatus('authStatus', 'Signed in. Server session established.');
+    document.getElementById('systemHealth').textContent = 'Connected';
+  } catch (error) {
+    setStatus('authStatus', error.message, true);
+    document.getElementById('systemHealth').textContent = 'Unavailable';
+  }
+});
+document.getElementById('logoutBtn').addEventListener('click', async () => {
+  try {
+    await apiRequest('/admin/logout', {method:'POST'});
+    setStatus('authStatus', 'Signed out.');
+  } catch (error) { setStatus('authStatus', error.message, true); }
+});
+document.getElementById('loadMembers').addEventListener('click', async () => {
+  try {
+    const q = encodeURIComponent(document.getElementById('memberSearch').value.trim());
+    const data = await apiRequest(`/admin/members${q ? `?q=${q}` : ''}`);
+    const count = Array.isArray(data) ? data.length : (data.items || []).length;
+    document.getElementById('memberCount').textContent = String(count);
+    setStatus('memberStatus', `${count} member record(s) loaded.`);
+  } catch (error) { setStatus('memberStatus', error.message, true); }
+});
+document.getElementById('saveCourseNotice').addEventListener('click', async () => {
+  const message = document.getElementById('courseNotice').value.trim();
+  if (!message) { setStatus('courseStatus', 'Enter an announcement first.', true); return; }
+  try {
+    await apiRequest('/admin/announcements', {method:'POST', body:JSON.stringify({message})});
+    document.getElementById('courseNotice').value = '';
+    setStatus('courseStatus', 'Announcement submitted for server-side processing.');
+  } catch (error) { setStatus('courseStatus', error.message, true); }
+});
+document.getElementById('loadDonations').addEventListener('click', async () => {
+  await loadList('/admin/donations','donationStatus','donationRows',['reference','donor','method','amount','status'],'donation');
+  try { const d = await apiRequest('/admin/donations'); document.getElementById('donationCount').textContent = String(Array.isArray(d) ? d.length : (d.items || []).length); } catch (_) {}
+});
+document.getElementById('loadPayments').addEventListener('click', async () => {
+  await loadList('/admin/payments','paymentStatus','paymentRows',['reference','member','provider','amount','status'],'payment');
+  try { const d = await apiRequest('/admin/payments'); document.getElementById('paymentCount').textContent = String(Array.isArray(d) ? d.length : (d.items || []).length); } catch (_) {}
+});
+document.getElementById('loadAudit').addEventListener('click', async () => {
+  try {
+    const data = await apiRequest('/admin/audit');
+    const count = Array.isArray(data) ? data.length : (data.items || []).length;
+    setStatus('auditStatus', `${count} audit event(s) loaded. Check the secured server log for details.`);
+  } catch (error) { setStatus('auditStatus', error.message, true); }
+});
+</script>
+</body>
+</html>
+'''
+
+path = Path("/mnt/data/scthelpchain-admin-secure-scaffold.html")
+path.write_text(html, encoding="utf-8")
+print(f"Created: {path}")
+print(f"Size: {path.stat().st_size:,} bytes")
+
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>SCT HelpChain - Master Admin Dashboard</title>
