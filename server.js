@@ -1692,13 +1692,4 @@ tools = [
       models: response.data
     });
   } catc
-    res.status(error.response?.status || 500).json({
-      success: false,
-      message: "AI model service unavailable"
-    });
-  }
-});
-
-module.exports = app;
-
-}
+    res.status(error.response?.st
