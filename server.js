@@ -1691,5 +1691,5 @@ tools = [
       platform: "SCT HelpChain AI",
       models: response.data
     });
-  } catc
+  } catcnpm install bcryptjs jsonwebtoken
     
