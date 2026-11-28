@@ -1,6 +1,529 @@
 const express = require('express');
 const mongoose = require('mongoose');
 const apiRoutes = require('./routes');
+from pathlib import Path
+import zipfile, textwrap
+
+base = Path("/mnt/data/scthelpchain-backend-clean")
+(base / "models").mkdir(parents=True, exist_ok=True)
+
+server = r'''require("dotenv").config();
+
+const express = require("express");
+const mongoose = require("mongoose");
+const helmet = require("helmet");
+const cors = require("cors");
+const rateLimit = require("express-rate-limit");
+const bcrypt = require("bcryptjs");
+const jwt = require("jsonwebtoken");
+const crypto = require("crypto");
+
+const app = express();
+app.disable("x-powered-by");
+app.use(helmet());
+app.use(express.json({ limit: "20kb" }));
+
+const PORT = Number(process.env.PORT || 5000);
+const MONGODB_URI = process.env.MONGODB_URI;
+const JWT_SECRET = process.env.JWT_SECRET;
+const APP_ORIGIN = process.env.APP_ORIGIN;
+
+if (!MONGODB_URI) throw new Error("MONGODB_URI is required");
+if (!JWT_SECRET || JWT_SECRET.length < 32) {
+  throw new Error("JWT_SECRET must be at least 32 characters");
+}
+if (!APP_ORIGIN) throw new Error("APP_ORIGIN must be set to your exact HTTPS frontend origin");
+
+app.use(cors({
+  origin(origin, callback) {
+    if (!origin || origin === APP_ORIGIN) return callback(null, true);
+    return callback(new Error("Origin not allowed"));
+  },
+  methods: ["GET", "POST", "PATCH"],
+  allowedHeaders: ["Content-Type", "Authorization"]
+}));
+
+app.use("/api", rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 100,
+  standardHeaders: "draft-7",
+  legacyHeaders: false
+}));
+
+const moneySchema = { type: Number, required: true, min: 1, validate: Number.isSafeInteger };
+
+const userSchema = new mongoose.Schema({
+  name: { type: String, required: true, trim: true, maxlength: 100 },
+  email: { type: String, required: true, unique: true, lowercase: true, trim: true, maxlength: 160 },
+  passwordHash: { type: String, required: true, select: false },
+  role: { type: String, enum: ["customer", "admin"], default: "customer" },
+  balancePaisa: { type: Number, default: 0, min: 0, validate: Number.isSafeInteger }
+}, { timestamps: true });
+
+const transactionSchema = new mongoose.Schema({
+  reference: { type: String, unique: true, required: true },
+  type: { type: String, enum: ["transfer", "donation", "deposit"], required: true },
+  sender: { type: mongoose.Schema.Types.ObjectId, ref: "User", default: null },
+  receiver: { type: mongoose.Schema.Types.ObjectId, ref: "User", default: null },
+  amountPaisa: moneySchema,
+  status: { type: String, enum: ["pending", "success", "failed"], required: true },
+  description: { type: String, maxlength: 250, default: "" }
+}, { timestamps: true });
+
+const paymentSchema = new mongoose.Schema({
+  orderId: { type: String, unique: true, required: true },
+  customer: { type: mongoose.Schema.Types.ObjectId, ref: "User", required: true },
+  amountPaisa: moneySchema,
+  provider: { type: String, enum: ["bkash", "nagad", "bank", "card"], required: true },
+  purpose: { type: String, maxlength: 120, default: "general" },
+  status: { type: String, enum: ["pending", "paid", "failed", "cancelled"], default: "pending" },
+  providerReference: { type: String, maxlength: 120, default: null },
+  verifiedAt: { type: Date, default: null }
+}, { timestamps: true });
+
+const donationSchema = new mongoose.Schema({
+  user: { type: mongoose.Schema.Types.ObjectId, ref: "User", required: true },
+  causeName: { type: String, required: true, trim: true, maxlength: 160 },
+  amountPaisa: moneySchema,
+  transactionReference: { type: String, required: true, unique: true }
+}, { timestamps: true });
+
+const supportSchema = new mongoose.Schema({
+  user: { type: mongoose.Schema.Types.ObjectId, ref: "User", default: null },
+  name: { type: String, required: true, maxlength: 100 },
+  email: { type: String, required: true, maxlength: 160 },
+  subject: { type: String, required: true, maxlength: 160 },
+  message: { type: String, required: true, maxlength: 3000 },
+  status: { type: String, enum: ["open", "resolved"], default: "open" }
+}, { timestamps: true });
+
+const lessonSchema = new mongoose.Schema({
+  title: { type: String, required: true, maxlength: 160 },
+  subject: { type: String, default: "General", maxlength: 100 },
+  language: { type: String, default: "বাংলা", maxlength: 40 },
+  content: { type: String, required: true, maxlength: 20000 },
+  published: { type: Boolean, default: false }
+}, { timestamps: true });
+
+const User = mongoose.model("User", userSchema);
+const Transaction = mongoose.model("Transaction", transactionSchema);
+const Payment = mongoose.model("Payment", paymentSchema);
+const Donation = mongoose.model("Donation", donationSchema);
+const SupportTicket = mongoose.model("SupportTicket", supportSchema);
+const Lesson = mongoose.model("Lesson", lessonSchema);
+
+function asyncRoute(handler) {
+  return (req, res, next) => Promise.resolve(handler(req, res, next)).catch(next);
+}
+
+function createToken(user) {
+  return jwt.sign(
+    { sub: user._id.toString(), role: user.role },
+    JWT_SECRET,
+    { expiresIn: "2h", issuer: "scthelpchain" }
+  );
+}
+
+function authenticate(req, res, next) {
+  const header = req.get("authorization") || "";
+  const token = header.startsWith("Bearer ") ? header.slice(7) : "";
+  if (!token) return res.status(401).json({ error: "Authentication required" });
+
+  try {
+    req.auth = jwt.verify(token, JWT_SECRET, { issuer: "scthelpchain" });
+    next();
+  } catch {
+    return res.status(401).json({ error: "Invalid or expired session" });
+  }
+}
+
+function requireAdmin(req, res, next) {
+  authenticate(req, res, () => {
+    if (req.auth.role !== "admin") return res.status(403).json({ error: "Admin access required" });
+    next();
+  });
+}
+
+function parseAmountToPaisa(value) {
+  const amount = Number(value);
+  if (!Number.isFinite(amount) || amount < 1 || amount > 1000000) return null;
+  const paisa = Math.round(amount * 100);
+  if (!Number.isSafeInteger(paisa) || Math.abs(amount * 100 - paisa) > 1e-7) return null;
+  return paisa;
+}
+
+function newReference(prefix) {
+  return `${prefix}-${crypto.randomUUID()}`;
+}
+
+app.get("/api/health", (req, res) => {
+  res.json({ status: "ok", service: "SCT HelpChain API", time: new Date().toISOString() });
+});
+
+// Customer registration. New accounts always start with zero balance.
+app.post("/api/auth/signup", asyncRoute(async (req, res) => {
+  const { name, email, password } = req.body || {};
+  if (typeof name !== "string" || !name.trim() ||
+      typeof email !== "string" || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ||
+      typeof password !== "string" || password.length < 12 || password.length > 200) {
+    return res.status(400).json({ error: "Provide a name, valid email and password of at least 12 characters" });
+  }
+
+  const normalizedEmail = email.trim().toLowerCase();
+  if (await User.exists({ email: normalizedEmail })) {
+    return res.status(409).json({ error: "Email is already registered" });
+  }
+
+  const passwordHash = await bcrypt.hash(password, 12);
+  const user = await User.create({ name: name.trim(), email: normalizedEmail, passwordHash });
+  return res.status(201).json({
+    success: true,
+    token: createToken(user),
+    user: { id: user._id, name: user.name, email: user.email, role: user.role, balancePaisa: 0 }
+  });
+}));
+
+app.post("/api/auth/login", asyncRoute(async (req, res) => {
+  const { email, password } = req.body || {};
+  if (typeof email !== "string" || typeof password !== "string") {
+    return res.status(400).json({ error: "Email and password are required" });
+  }
+  const user = await User.findOne({ email: email.trim().toLowerCase() }).select("+passwordHash");
+  if (!user || !(await bcrypt.compare(password, user.passwordHash))) {
+    return res.status(401).json({ error: "Invalid email or password" });
+  }
+  return res.json({
+    success: true,
+    token: createToken(user),
+    user: { id: user._id, name: user.name, email: user.email, role: user.role, balancePaisa: user.balancePaisa }
+  });
+}));
+
+app.get("/api/auth/me", authenticate, asyncRoute(async (req, res) => {
+  const user = await User.findById(req.auth.sub).select("name email role balancePaisa");
+  if (!user) return res.status(404).json({ error: "Account not found" });
+  res.json({ user });
+}));
+
+app.get("/api/wallet/balance", authenticate, asyncRoute(async (req, res) => {
+  const user = await User.findById(req.auth.sub).select("balancePaisa");
+  if (!user) return res.status(404).json({ error: "Account not found" });
+  res.json({ balancePaisa: user.balancePaisa, currency: "BDT" });
+}));
+
+// Transfers use a MongoDB transaction. MongoDB must run as a replica set.
+app.post("/api/wallet/transfer", authenticate, asyncRoute(async (req, res) => {
+  const { receiverEmail, amount } = req.body || {};
+  const amountPaisa = parseAmountToPaisa(amount);
+  if (typeof receiverEmail !== "string" || !amountPaisa) {
+    return res.status(400).json({ error: "Valid receiver email and amount are required" });
+  }
+
+  const session = await mongoose.startSession();
+  let reference;
+  let newBalance;
+  try {
+    await session.withTransaction(async () => {
+      const sender = await User.findById(req.auth.sub).session(session);
+      const receiver = await User.findOne({ email: receiverEmail.trim().toLowerCase() }).session(session);
+      if (!sender || !receiver) throw Object.assign(new Error("Sender or receiver not found"), { status: 404 });
+      if (sender._id.equals(receiver._id)) throw Object.assign(new Error("Cannot transfer to your own account"), { status: 400 });
+      if (sender.balancePaisa < amountPaisa) throw Object.assign(new Error("Insufficient balance"), { status: 400 });
+
+      sender.balancePaisa -= amountPaisa;
+      receiver.balancePaisa += amountPaisa;
+      await sender.save({ session });
+      await receiver.save({ session });
+
+      reference = newReference("SCT-TX");
+      await Transaction.create([{
+        reference, type: "transfer", sender: sender._id, receiver: receiver._id,
+        amountPaisa, status: "success", description: "Wallet transfer"
+      }], { session });
+      newBalance = sender.balancePaisa;
+    });
+  } finally {
+    await session.endSession();
+  }
+  res.json({ success: true, reference, balancePaisa: newBalance });
+}));
+
+app.post("/api/charity/donate", authenticate, asyncRoute(async (req, res) => {
+  const { causeName, amount } = req.body || {};
+  const amountPaisa = parseAmountToPaisa(amount);
+  if (typeof causeName !== "string" || !causeName.trim() || !amountPaisa) {
+    return res.status(400).json({ error: "Valid cause and donation amount are required" });
+  }
+
+  const session = await mongoose.startSession();
+  let reference;
+  let newBalance;
+  try {
+    await session.withTransaction(async () => {
+      const user = await User.findById(req.auth.sub).session(session);
+      if (!user) throw Object.assign(new Error("Account not found"), { status: 404 });
+      if (user.balancePaisa < amountPaisa) throw Object.assign(new Error("Insufficient balance"), { status: 400 });
+      user.balancePaisa -= amountPaisa;
+      await user.save({ session });
+
+      reference = newReference("SCT-DON");
+      await Donation.create([{
+        user: user._id, causeName: causeName.trim(), amountPaisa, transactionReference: reference
+      }], { session });
+      await Transaction.create([{
+        reference, type: "donation", sender: user._id, amountPaisa,
+        status: "success", description: causeName.trim()
+      }], { session });
+      newBalance = user.balancePaisa;
+    });
+  } finally {
+    await session.endSession();
+  }
+  res.json({ success: true, reference, balancePaisa: newBalance });
+}));
+
+app.get("/api/history", authenticate, asyncRoute(async (req, res) => {
+  const userId = req.auth.sub;
+  const [transactions, donations] = await Promise.all([
+    Transaction.find({ $or: [{ sender: userId }, { receiver: userId }] }).sort({ createdAt: -1 }).limit(100),
+    Donation.find({ user: userId }).sort({ createdAt: -1 }).limit(100)
+  ]);
+  res.json({ transactions, donations });
+}));
+
+app.post("/api/support", asyncRoute(async (req, res) => {
+  const { name, email, subject, message } = req.body || {};
+  if (![name, email, subject, message].every(v => typeof v === "string" && v.trim()) ||
+      !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || message.length > 3000) {
+    return res.status(400).json({ error: "Valid name, email, subject and message are required" });
+  }
+  const ticket = await SupportTicket.create({
+    name: name.trim().slice(0, 100), email: email.trim().toLowerCase().slice(0, 160),
+    subject: subject.trim().slice(0, 160), message: message.trim()
+  });
+  res.status(201).json({ success: true, ticketId: ticket._id });
+}));
+
+app.get("/api/lessons", asyncRoute(async (req, res) => {
+  const lessons = await Lesson.find({ published: true }).select("-content").sort({ createdAt: -1 }).limit(100);
+  res.json({ lessons });
+}));
+
+app.get("/api/lessons/:id", asyncRoute(async (req, res) => {
+  if (!mongoose.isValidObjectId(req.params.id)) return res.status(400).json({ error: "Invalid lesson ID" });
+  const lesson = await Lesson.findOne({ _id: req.params.id, published: true });
+  if (!lesson) return res.status(404).json({ error: "Lesson not found" });
+  res.json({ lesson });
+}));
+
+// This creates a pending payment intent only. No provider is contacted and no money is collected here.
+app.post("/api/payments/create", authenticate, asyncRoute(async (req, res) => {
+  const { amount, provider, purpose } = req.body || {};
+  const amountPaisa = parseAmountToPaisa(amount);
+  if (!amountPaisa || !["bkash", "nagad", "bank", "card"].includes(provider)) {
+    return res.status(400).json({ error: "Valid amount and payment provider are required" });
+  }
+  const payment = await Payment.create({
+    orderId: newReference("SCT-PAY"), customer: req.auth.sub,
+    amountPaisa, provider, purpose: typeof purpose === "string" ? purpose.slice(0, 120) : "general",
+    status: "pending"
+  });
+  res.status(202).json({
+    success: true,
+    message: "Pending payment request recorded. Official provider checkout is not connected.",
+    payment: { orderId: payment.orderId, amountPaisa, provider, status: payment.status }
+  });
+}));
+
+app.get("/api/payments/:orderId", authenticate, asyncRoute(async (req, res) => {
+  const payment = await Payment.findOne({ orderId: req.params.orderId, customer: req.auth.sub })
+    .select("orderId amountPaisa provider purpose status createdAt updatedAt");
+  if (!payment) return res.status(404).json({ error: "Payment not found" });
+  res.json({ payment });
+}));
+
+app.post("/api/admin/login", asyncRoute(async (req, res) => {
+  const { email, password } = req.body || {};
+  if (typeof email !== "string" || typeof password !== "string") {
+    return res.status(400).json({ error: "Email and password are required" });
+  }
+  const admin = await User.findOne({ email: email.trim().toLowerCase(), role: "admin" }).select("+passwordHash");
+  if (!admin || !(await bcrypt.compare(password, admin.passwordHash))) {
+    return res.status(401).json({ error: "Invalid admin credentials" });
+  }
+  res.json({ success: true, token: createToken(admin), role: "admin" });
+}));
+
+app.get("/api/admin/dashboard", requireAdmin, asyncRoute(async (req, res) => {
+  const [users, pendingPayments, donations, openTickets] = await Promise.all([
+    User.countDocuments({ role: "customer" }),
+    Payment.countDocuments({ status: "pending" }),
+    Donation.countDocuments(),
+    SupportTicket.countDocuments({ status: "open" })
+  ]);
+  res.json({ users, pendingPayments, donations, openTickets });
+}));
+
+app.get("/api/admin/payments", requireAdmin, asyncRoute(async (req, res) => {
+  const payments = await Payment.find().sort({ createdAt: -1 }).limit(100)
+    .populate("customer", "name email");
+  res.json({ payments });
+}));
+
+// Manual bank confirmation must be based on an independently checked bank statement.
+app.post("/api/admin/payments/:orderId/verify-bank", requireAdmin, asyncRoute(async (req, res) => {
+  const { bankReference } = req.body || {};
+  if (typeof bankReference !== "string" || !bankReference.trim() || bankReference.length > 120) {
+    return res.status(400).json({ error: "A valid bank reference is required" });
+  }
+  const payment = await Payment.findOneAndUpdate(
+    { orderId: req.params.orderId, provider: "bank", status: "pending" },
+    { $set: { status: "paid", providerReference: bankReference.trim(), verifiedAt: new Date() } },
+    { new: true, runValidators: true }
+  );
+  if (!payment) return res.status(409).json({ error: "Payment not found or already processed" });
+  res.json({ success: true, payment });
+}));
+
+app.post("/api/admin/lessons", requireAdmin, asyncRoute(async (req, res) => {
+  const { title, subject, language, content, published } = req.body || {};
+  if (typeof title !== "string" || !title.trim() || typeof content !== "string" || !content.trim()) {
+    return res.status(400).json({ error: "Lesson title and content are required" });
+  }
+  const lesson = await Lesson.create({
+    title: title.trim().slice(0, 160), subject: typeof subject === "string" ? subject.slice(0, 100) : "General",
+    language: typeof language === "string" ? language.slice(0, 40) : "বাংলা",
+    content: content.slice(0, 20000), published: published === true
+  });
+  res.status(201).json({ success: true, lesson });
+}));
+
+app.use((req, res) => res.status(404).json({ error: "Route not found" }));
+app.use((err, req, res, next) => {
+  if (err && err.code === 11000) return res.status(409).json({ error: "Duplicate record" });
+  if (err && err.name === "ValidationError") return res.status(400).json({ error: "Invalid data" });
+  if (err && err.name === "CastError") return res.status(400).json({ error: "Invalid identifier" });
+  console.error("API error:", err.message);
+  res.status(err.status || 500).json({ error: err.status ? err.message : "Internal server error" });
+});
+
+async function start() {
+  await mongoose.connect(MONGODB_URI);
+  console.log("MongoDB connected");
+
+  // Bootstrap the first admin only when both credentials are explicitly configured.
+  const adminEmail = process.env.ADMIN_EMAIL;
+  const adminPassword = process.env.ADMIN_PASSWORD;
+  if (adminEmail && adminPassword) {
+    if (adminPassword.length < 16) throw new Error("ADMIN_PASSWORD must be at least 16 characters");
+    const existing = await User.findOne({ email: adminEmail.toLowerCase(), role: "admin" });
+    if (!existing) {
+      const passwordHash = await bcrypt.hash(adminPassword, 12);
+      await User.create({
+        name: "SCT HelpChain Administrator",
+        email: adminEmail.toLowerCase(),
+        passwordHash,
+        role: "admin",
+        balancePaisa: 0
+      });
+      console.log("Initial admin account created");
+    }
+  }
+
+  app.listen(PORT, () => console.log(`SCT HelpChain API listening on port ${PORT}`));
+}
+
+start().catch(error => {
+  console.error("Startup failed:", error.message);
+  process.exit(1);
+});
+'''
+
+package = {
+  "name": "scthelpchain-backend",
+  "version": "2.0.0",
+  "private": True,
+  "description": "SCT HelpChain secure API foundation",
+  "main": "server.js",
+  "scripts": {"start": "node server.js", "dev": "node --watch server.js"},
+  "engines": {"node": ">=20"},
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "express-rate-limit": "^7.5.0",
+    "helmet": "^8.0.0",
+    "jsonwebtoken": "^9.0.2",
+    "mongoose": "^8.9.5"
+  }
+}
+
+env_example = """# Copy to .env and fill locally. NEVER commit the real .env file.
+PORT=5000
+NODE_ENV=production
+APP_ORIGIN=https://your-real-frontend-domain.example
+MONGODB_URI=mongodb+srv://<username>:<password>@<cluster>/<database>
+JWT_SECRET=replace-with-a-random-secret-at-least-32-characters-long
+ADMIN_EMAIL=admin@your-domain.example
+ADMIN_PASSWORD=replace-with-a-unique-password-at-least-16-characters
+"""
+
+readme = """# SCT HelpChain backend foundation
+
+## Important status
+This backend is a secure starting point, not a live payment processor. bKash, Nagad, card and bank checkout are not connected. `/api/payments/create` creates a **pending record only**. Never treat it as proof of payment.
+
+## Requirements
+- Node.js 20+
+- MongoDB configured as a replica set (required for wallet transfer/donation transactions)
+- HTTPS deployment
+- A real frontend origin in `APP_ORIGIN`
+
+## Setup
+1. Copy `.env.example` to `.env` and fill every value privately.
+2. Run `npm install`.
+3. Run `npm start`.
+
+Do not commit `.env`. Do not put provider secrets in browser code.
+
+## Money representation
+Wallet and payment amounts are stored as integer paisa (`balancePaisa`, `amountPaisa`) to avoid floating-point money errors. New users start at zero balance. No test bonus is credited.
+
+## Admin
+Set `ADMIN_EMAIL` and `ADMIN_PASSWORD` before first startup to create the initial admin. Admin login is `POST /api/admin/login`. Store the returned token securely and send it as `Authorization: Bearer <token>`.
+
+## Routes included
+- `GET /api/health`
+- `POST /api/auth/signup`, `POST /api/auth/login`, `GET /api/auth/me`
+- `GET /api/wallet/balance`, `POST /api/wallet/transfer`
+- `POST /api/charity/donate`, `GET /api/history`
+- `POST /api/support`
+- `GET /api/lessons`, `GET /api/lessons/:id`
+- `POST /api/payments/create`, `GET /api/payments/:orderId`
+- `POST /api/admin/login`, `GET /api/admin/dashboard`, `GET /api/admin/payments`
+- `POST /api/admin/payments/:orderId/verify-bank`
+- `POST /api/admin/lessons`
+
+## Before real launch
+- Have the payment provider approve your merchant account and implement its official server-to-server checkout, callback signature verification, status query and refund flow.
+- Do not mark bKash/Nagad/card payments as paid until verified with the provider server-side.
+- Review privacy, financial, consumer-protection and local regulatory obligations with qualified professionals.
+- Run security tests and integration tests in staging. This file has not been deployed or tested against your hosting environment.
+"""
+
+(base / "server.js").write_text(server, encoding="utf-8")
+(base / "package.json").write_text(__import__("json").dumps(package, indent=2), encoding="utf-8")
+(base / ".env.example").write_text(env_example, encoding="utf-8")
+(base / "README.md").write_text(readme, encoding="utf-8")
+
+zip_path = Path("/mnt/data/SCTHelpChain-backend-foundation.zip")
+with zipfile.ZipFile(zip_path, "w", zipfile.ZIP_DEFLATED) as z:
+    for p in base.rglob("*"):
+        if p.is_file():
+            z.write(p, p.relative_to(base.parent))
+
+print(f"Created {zip_path}")
 
 const app = express();
 app.use(express.json());
