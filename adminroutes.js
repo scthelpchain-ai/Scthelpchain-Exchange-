@@ -77,7 +77,339 @@
         <button data-page="audit">Security & Audit</button>
       </nav>
 
-      <div class="panel">
+      <div class="panel">from pathlib import Path
+
+content = r"""'use strict';
+
+/**
+ * SCT HelpChain payment orchestration routes.
+ *
+ * This file is an integration boundary, NOT a live bKash/Nagad/bank/card
+ * connector. Supply real provider adapters only after merchant onboarding.
+ *
+ * Adapter contract for each provider:
+ * {
+ *   createCheckout: async ({ orderId, amountPoisha, currency, customer, purpose }) =>
+ *     ({ checkoutUrl, providerReference }),
+ *   verifyWebhook: async (req) =>
+ *     ({ orderId, providerTransactionId, amountPoisha, currency,
+ *        status: 'paid'|'failed', eventId })
+ * }
+ *
+ * verifyWebhook MUST validate the provider's signature/authentication using
+ * the exact raw request body and provider documentation. Never trust browser
+ * redirects or client-submitted "paid" statuses.
+ *
+ * Mount webhook routes before express.json(), or configure express.raw()
+ * for the provider webhook paths so signature verification receives raw bytes.
+ *
+ * This code records verified external payments. It does not automatically
+ * credit a wallet, release charity funds, or make bank/card transfers.
+ */
+
+const express = require('express');
+const mongoose = require('mongoose');
+const crypto = require('node:crypto');
+const { Payment, User } = require('./models');
+
+const ALLOWED_PROVIDERS = new Set(['bkash', 'nagad', 'bank', 'card']);
+const ALLOWED_PURPOSES = new Set(['donation', 'education', 'general']);
+const MAX_PAYMENT_POISHA = 100_000_000; // BDT 1,000,000; set policy appropriately.
+
+function newOrderId() {
+  return `SCTPAY-${crypto.randomUUID()}`;
+}
+
+function validAmount(value) {
+  return typeof value === 'number' &&
+    Number.isSafeInteger(value) &&
+    value > 0 &&
+    value <= MAX_PAYMENT_POISHA;
+}
+
+function authenticatedId(req) {
+  const id = req.user && (req.user.id || req.user._id);
+  return id && mongoose.isValidObjectId(id)
+    ? new mongoose.Types.ObjectId(id)
+    : null;
+}
+
+function createPaymentRouter({ authenticate, providers = {} }) {
+  if (typeof authenticate !== 'function') {
+    throw new TypeError('createPaymentRouter requires authenticate middleware.');
+  }
+
+  const router = express.Router();
+
+  // Create a pending order and ask the configured provider adapter for checkout.
+  router.post('/orders', authenticate, async (req, res) => {
+    const customerId = authenticatedId(req);
+    if (!customerId) {
+      return res.status(401).json({ error: 'Authentication required.' });
+    }
+
+    const { provider, amountPoisha, purpose = 'general', idempotencyKey } = req.body || {};
+
+    if (!ALLOWED_PROVIDERS.has(provider)) {
+      return res.status(400).json({ error: 'Unsupported payment provider.' });
+    }
+    if (!validAmount(amountPoisha)) {
+      return res.status(400).json({ error: 'Invalid amountPoisha.' });
+    }
+    if (!ALLOWED_PURPOSES.has(purpose)) {
+      return res.status(400).json({ error: 'Invalid payment purpose.' });
+    }
+    if (
+      typeof idempotencyKey !== 'string' ||
+      idempotencyKey.trim().length < 12 ||
+      idempotencyKey.trim().length > 128
+    ) {
+      return res.status(400).json({ error: 'A unique idempotencyKey is required.' });
+    }
+
+    const adapter = providers[provider];
+    if (!adapter || typeof adapter.createCheckout !== 'function') {
+      return res.status(503).json({
+        error: `${provider} is not configured. No payment has been initiated.`
+      });
+    }
+
+    try {
+      const existing = await Payment.findOne({ idempotencyKey: idempotencyKey.trim() });
+      if (existing) {
+        if (String(existing.customer) !== String(customerId)) {
+          return res.status(409).json({ error: 'Idempotency key already used.' });
+        }
+        return res.status(200).json({
+          message: 'Existing payment order returned.',
+          order: {
+            orderId: existing.orderId,
+            provider: existing.provider,
+            amountPoisha: existing.amountPoisha,
+            currency: existing.currency,
+            status: existing.status
+          }
+        });
+      }
+
+      const customer = await User.findOne({
+        _id: customerId,
+        accountStatus: 'active'
+      }).select('name email');
+
+      if (!customer) {
+        return res.status(403).json({ error: 'Active customer account required.' });
+      }
+
+      // Phone number must be supplied by a trusted, verified customer profile
+      // or collected through a separately validated checkout flow.
+      const customerPhone = req.user.verifiedPhone;
+      if (typeof customerPhone !== 'string' || customerPhone.length < 7) {
+        return res.status(400).json({
+          error: 'A verified phone number is required before creating a payment order.'
+        });
+      }
+
+      const orderId = newOrderId();
+      const payment = await Payment.create({
+        orderId,
+        idempotencyKey: idempotencyKey.trim(),
+        customer: customer._id,
+        customerName: customer.name,
+        customerPhone,
+        amountPoisha,
+        currency: 'BDT',
+        provider,
+        status: 'pending',
+        purpose
+      });
+
+      try {
+        const checkout = await adapter.createCheckout({
+          orderId,
+          amountPoisha,
+          currency: 'BDT',
+          customer: {
+            id: String(customer._id),
+            name: customer.name,
+            phone: customerPhone
+          },
+          purpose
+        });
+
+        if (
+          !checkout ||
+          typeof checkout.checkoutUrl !== 'string' ||
+          !/^https:\/\//i.test(checkout.checkoutUrl)
+        ) {
+          throw new Error('Provider adapter returned an invalid checkout URL.');
+        }
+
+        if (checkout.providerReference) {
+          payment.providerReference = String(checkout.providerReference);
+          await payment.save();
+        }
+
+        return res.status(201).json({
+          message: 'Payment order created. Complete checkout with the provider.',
+          order: {
+            orderId: payment.orderId,
+            provider: payment.provider,
+            amountPoisha: payment.amountPoisha,
+            currency: payment.currency,
+            status: payment.status,
+            checkoutUrl: checkout.checkoutUrl
+          }
+        });
+      } catch (providerError) {
+        payment.status = 'failed';
+        await payment.save();
+        req.log?.error?.({ err: providerError, orderId }, 'provider checkout creation failed');
+        return res.status(502).json({
+          error: 'Payment provider could not create checkout. No payment is confirmed.',
+          orderId
+        });
+      }
+    } catch (error) {
+      if (error && error.code === 11000) {
+        return res.status(409).json({ error: 'Duplicate payment request.' });
+      }
+      req.log?.error?.({ err: error }, 'payment order creation failed');
+      return res.status(500).json({ error: 'Unable to create payment order.' });
+    }
+  });
+
+  // Provider webhook endpoint. Authentication is performed by the adapter's
+  // signature verification, not by a browser session.
+  router.post('/webhooks/:provider', async (req, res) => {
+    const provider = String(req.params.provider || '').toLowerCase();
+
+    if (!ALLOWED_PROVIDERS.has(provider)) {
+      return res.status(404).json({ error: 'Unknown provider.' });
+    }
+
+    const adapter = providers[provider];
+    if (!adapter || typeof adapter.verifyWebhook !== 'function') {
+      return res.status(503).json({ error: 'Verified webhook adapter is not configured.' });
+    }
+
+    let event;
+    try {
+      event = await adapter.verifyWebhook(req);
+    } catch (error) {
+      req.log?.warn?.({ err: error, provider }, 'payment webhook verification failed');
+      return res.status(401).json({ error: 'Webhook signature verification failed.' });
+    }
+
+    if (
+      !event ||
+      typeof event.orderId !== 'string' ||
+      typeof event.providerTransactionId !== 'string' ||
+      !validAmount(event.amountPoisha) ||
+      event.currency !== 'BDT' ||
+      !['paid', 'failed'].includes(event.status) ||
+      (event.eventId !== undefined && typeof event.eventId !== 'string')
+    ) {
+      return res.status(400).json({ error: 'Invalid verified webhook event.' });
+    }
+
+    const session = await mongoose.startSession();
+    try {
+      let outcome = 'processed';
+
+      await session.withTransaction(async () => {
+        const payment = await Payment.findOne({
+          orderId: event.orderId,
+          provider
+        }).session(session);
+
+        if (!payment) {
+          const error = new Error('PAYMENT_ORDER_NOT_FOUND');
+          error.statusCode = 404;
+          throw error;
+        }
+
+        // The provider's verified amount/currency must match the stored order.
+        if (
+          payment.amountPoisha !== event.amountPoisha ||
+          payment.currency !== event.currency
+        ) {
+          const error = new Error('PAYMENT_AMOUNT_MISMATCH');
+          error.statusCode = 409;
+          throw error;
+        }
+
+        if (payment.status === 'paid') {
+          outcome = 'already_processed';
+          return;
+        }
+
+        if (payment.status !== 'pending') {
+          const error = new Error('PAYMENT_NOT_PENDING');
+          error.statusCode = 409;
+          throw error;
+        }
+
+        payment.status = event.status;
+        payment.providerTransactionId = event.providerTransactionId;
+        if (event.eventId) payment.webhookEventId = event.eventId;
+        payment.verifiedAt = new Date();
+        await payment.save({ session });
+      });
+
+      return res.status(200).json({ received: true, outcome });
+    } catch (error) {
+      if (error && error.code === 11000) {
+        return res.status(200).json({ received: true, outcome: 'duplicate_event' });
+      }
+      if (error.statusCode === 404) {
+        return res.status(404).json({ error: 'Payment order not found.' });
+      }
+      if (error.message === 'PAYMENT_AMOUNT_MISMATCH') {
+        return res.status(409).json({ error: 'Verified payment amount does not match order.' });
+      }
+      if (error.message === 'PAYMENT_NOT_PENDING') {
+        return res.status(409).json({ error: 'Payment order is not pending.' });
+      }
+      req.log?.error?.({ err: error, provider }, 'payment webhook processing failed');
+      return res.status(500).json({ error: 'Webhook processing failed; provider may retry.' });
+    } finally {
+      await session.endSession();
+    }
+  });
+
+  // Customers can view only their own payment orders.
+  router.get('/orders/:orderId', authenticate, async (req, res) => {
+    const customerId = authenticatedId(req);
+    if (!customerId) {
+      return res.status(401).json({ error: 'Authentication required.' });
+    }
+
+    try {
+      const payment = await Payment.findOne({
+        orderId: req.params.orderId,
+        customer: customerId
+      }).select('orderId provider amountPoisha currency status purpose createdAt verifiedAt');
+
+      if (!payment) {
+        return res.status(404).json({ error: 'Payment order not found.' });
+      }
+      return res.json({ order: payment });
+    } catch (error) {
+      req.log?.error?.({ err: error }, 'payment order lookup failed');
+      return res.status(500).json({ error: 'Unable to retrieve payment order.' });
+    }
+  });
+
+  return router;
+}
+
+module.exports = { createPaymentRouter };
+"""
+path = Path("/mnt/data/paymentRoutes.js")
+path.write_text(content, encoding="utf-8")
+print(f"Created {path} ({path.stat().st_size} bytes)")
+
         <section id="page-overview" class="page active">
           <h2>System Overview</h2>
           <div class="grid">
