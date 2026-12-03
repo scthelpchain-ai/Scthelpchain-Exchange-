@@ -182,3 +182,60 @@ router.get("/admin/gateways",
 );
 
 module.exports = router;
+
+const express = require("express");
+const router = express.Router();
+
+const Payout = require("../models/Payout");
+const requireMasterAdmin =
+  require("../middleware/requireMasterAdmin");
+
+router.post("/request", requireMasterAdmin, async (req, res) => {
+  try {
+    const { beneficiaryId, amount, method, purpose } = req.body;
+
+    if (
+      !beneficiaryId ||
+      !Number.isFinite(amount) ||
+      amount <= 0 ||
+      !["bkash", "nagad", "bank"].includes(method) ||
+      !["food", "salary", "rent", "education", "charity"].includes(purpose)
+    ) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid payout information"
+      });
+    }
+
+    const payout = await Payout.create({
+      beneficiaryId,
+      amount,
+      method,
+      purpose,
+      status: "pending",
+      requestedBy: req.admin.id
+    });
+
+    res.status(201).json({
+      success: true,
+      payout,
+      message: "Payout request created; no money transferred yet"
+    });
+
+  } catch {
+    res.status(500).json({
+      success: false,
+      message: "Payout request failed"
+    });
+  }
+});
+
+router.get("/admin/list", requireMasterAdmin, async (req, res) => {
+  const payouts = await Payout.find()
+    .sort({ createdAt: -1 })
+    .limit(100);
+
+  res.json({ success: true, payouts });
+});
+
+module.exports = router;
