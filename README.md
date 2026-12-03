@@ -1,24 +1,93 @@
-🌍 SCTHELPCHAIN
+🌍 SCTHelpChain International
 
-International Digital Exchange & AI Madrasa
+Digital Exchange & AI Madrasa
 
 <p align="center">
-  <img src="https://img.shields.io/badge/SCTHelpChain-International-gold?style=for-the-badge&logo=ethereum&logoColor=white"/>
-  <img src="https://img.shields.io/badge/AI-MADRASA-00C853?style=for-the-badge&logo=openai&logoColor=white"/>
-  <img src="https://img.shields.io/badge/WEB3-DIGITAL%20EXCHANGE-blueviolet?style=for-the-badge"/>
+  <img src="https://readme-typing-svg.herokuapp.com?font=Orbitron&weight=700&size=23&pause=1000&color=FFD700&center=true&vCenter=true&width=780&lines=SCTHelpChain+International;AI+Madrasa+%7C+Digital+Innovation;Education+for+Everyone;Technology+for+Humanity" />
 </p><p align="center">
-  <b>✨ Empowering Humanity Through Education, Technology & Charity ✨</b>
+  ![AI](https://img.shields.io/badge/AI-MADRASA-00C853?style=for-the-badge)
+  ![Web3](https://img.shields.io/badge/DIGITAL-EXCHANGE-8A2BE2?style=for-the-badge)
+  ![Charity](https://img.shields.io/badge/CHARITY-GLOBAL-D4AF37?style=for-the-badge)
 </p><p align="center">
-  <img src="https://readme-typing-svg.herokuapp.com?font=Orbitron&weight=700&size=22&pause=1000&color=FFD700&center=true&vCenter=true&width=750&lines=Welcome+to+SCTHelpChain;International+Digital+Exchange;AI+Powered+Islamic+Education;Technology+for+Humanity"/>
+  **Empowering Humanity Through Education, Technology & Charity**
 </p>---
 
 👑 Leadership
 
-Founder & Initiative Leader: Habibur Rahman Antor (HR Antor)
+Founder & Initiative Lead: Habibur Rahman Antor (HR Antor)
 
 Project: SCTHelpChain International Digital Exchange & AI Madrasa
 
-Mission: Building an accessible digital ecosystem combining education, financial technology and humanitarian support.
+🕌 AI MADRASA
+
+- Quran Learning
+- Hifz-ul-Quran
+- Makhraj & Tajweed
+- Hadith & Islamic Studies
+- Arabic, Bengali & English
+- Programming & Digital Skills
+- AI-Assisted Education
+
+🌐 DIGITAL EXCHANGE
+
+- Digital Platform
+- Member Accounts
+- Wallet Architecture
+- Transaction Records
+- Community Support
+- Merchant Integration
+- Blockchain Technology
+
+❤️ GLOBAL CHARITY
+
+Supporting educational and humanitarian initiatives for orphaned and underprivileged students.
+
+💳 PAYMENT GATEWAY
+
+Planned integrations, subject to provider authorization:
+
+- bKash
+- Nagad
+- Bank Transfer
+- Debit & Credit Cards
+
+🛡️ SECURITY
+
+- Node.js Backend
+- MongoDB Database
+- Secure Authentication
+- Role-Based Admin
+- API Security
+- Server-Side Payment Verification
+- Audit Logs
+
+🚀 DEVELOPMENT ROADMAP
+
+Phase| Development
+01| International Website
+02| AI Madrasa
+03| User Dashboard
+04| Secure Backend
+05| Charity Management
+06| Authorized Payment APIs
+07| Blockchain Integration
+08| International Expansion
+
+🔗 OFFICIAL LINKS
+
+- Website: https://scthelpchain.org/
+- GitHub: https://github.com/Scthelpchain
+- Email: scthelpchain@gmail.com
+
+---
+
+<p align="center">
+  **SCTHELPCHAIN INTERNATIONAL**
+  <br/>
+  AI MADRASA • DIGITAL EXCHANGE • CHARITY
+  <br/><br/>
+  *Education for Everyone. Technology for Humanity.*
+</p>
 
 ---
 
