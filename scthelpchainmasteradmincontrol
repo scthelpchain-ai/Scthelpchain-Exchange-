@@ -1,0 +1,30 @@
+const express = require("express");
+const router = express.Router();
+
+// Master Admin Dashboard Summary
+router.get("/dashboard", requireMasterAdmin, async (req, res) => {
+  try {
+    const stats = await Transaction.aggregate([
+      {
+        $group: {
+          _id: "$status",
+          count: { $sum: 1 },
+          amount: { $sum: "$amount" }
+        }
+      }
+    ]);
+
+    res.json({
+      success: true,
+      platform: "SCT HelpChain",
+      dashboard: stats
+    });
+  } catch (error) {
+    res.status(500).json({
+      success: false,
+      message: "Dashboard unavailable"
+    });
+  }
+});
+
+module.exports = router;
