@@ -1,16 +1,30 @@
-🌍 SCTHelpChain International
+<p align="center">
+  <img src="https://readme-typing-svg.herokuapp.com?font=Orbitron&size=28&color=FFD700&center=true&vCenter=true&width=800&lines=SCTHelpChain+International;AI+Madrasa;Digital+Exchange;Payment+Gateway+%26+Charity" />
+</p>
 
-Digital Exchange & AI Madrasa
+<h1 align="center">
+  🌍 SCTHelpChain International
+</h1>
+
+<h2 align="center">
+  Digital Exchange & AI Madrasa
+</h2>
 
 <p align="center">
-  <img src="https://readme-typing-svg.herokuapp.com?font=Orbitron&weight=700&size=23&pause=1000&color=FFD700&center=true&vCenter=true&width=780&lines=SCTHelpChain+International;AI+Madrasa+%7C+Digital+Innovation;Education+for+Everyone;Technology+for+Humanity" />
-</p><p align="center">
-  ![AI](https://img.shields.io/badge/AI-MADRASA-00C853?style=for-the-badge)
-  ![Web3](https://img.shields.io/badge/DIGITAL-EXCHANGE-8A2BE2?style=for-the-badge)
-  ![Charity](https://img.shields.io/badge/CHARITY-GLOBAL-D4AF37?style=for-the-badge)
-</p><p align="center">
-  **Empowering Humanity Through Education, Technology & Charity**
-</p>---
+  <b>✨ Education for Everyone. Technology for Humanity. ✨</b>
+</p>
+
+<p align="center">
+  🕌 AI Madrasa | 💳 Payment Gateway | ❤️ Charity | 🌐 Web3
+</p>
+
+<p align="center">
+  <a href="https://scthelpchain.org/">
+    🌐 OFFICIAL WEBSITE
+  </a>
+</p>
+
+---
 
 👑 Leadership
 
