@@ -302,7 +302,7 @@ app.post("/api/support", asyncRoute(async (req, res) => {
     subject: subject.trim().slice(0, 160), message: message.trim()
   });
   res.status(201).json({ success: true, ticketId: ticket._id });
-}));
+}));no
 
 app.get("/api/lessons", asyncRoute(async (req, res) => {
   const lessons = await Lesson.find({ published: true }).select("-content").sort({ createdAt: -1 }).limit(100);
@@ -1684,7 +1684,9 @@ tools = [
     }
 ]
 
-    );
+    );app.use("/api/payment",
+  require("./routes/payment.routes")
+);
 
     res.json({
       success: true,
