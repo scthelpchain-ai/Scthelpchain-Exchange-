@@ -1698,3 +1698,7 @@ tools = [
 185.199.109.153
 185.199.110.153
 185.199.111.15
+app.use("/api/webhook",
+  express.raw({ type: "application/json" }),
+  require("./routes/webhook.routes")
+);
