@@ -1,3 +1,23 @@
+# SCTHelpChain International Digital Exchange & AI Madrasa
+
+SCTHelpChain is an initiative led by **Habibur Rahman Antor (HR Antor)** combining an **AI Madrasa** education concept with a **Web3 / Digital Exchange & Charity Gateway**.
+
+## Core Modules
+* **AI Madrasa:** Educational initiative supporting orphan and underprivileged students with Quranic study (Hifz, Makhraj, Tajweed) alongside programming and digital skills.
+* **Digital Exchange & Charity Gateway:** Web3 wallet/payment workflows targeting BNB Smart Chain (BSC / BEP-20) and Ethereum, with MetaMask integration and backend route modules (`server.js`, `routes.js`, `walletroutes.js`, `payment.js`, `adminroutes.js`, `customerservice-routes.js`).
+* **Community & Portal Pages:** Frontend views including `index.html`, `admin.html`, `cybercrime.html`, and `ruqyahnetwork.html`.
+
+## Repository Structure (Normalized)
+* `index.html` — Main frontend entry point (suitable for static hosting via GitHub Pages or Netlify).
+* `admin.html` — Administrative interface.
+* `server.js` — Node.js / Express server entry point.
+* `routes.js`, `adminroutes.js`, `customerservice-routes.js`, `walletroutes.js` — Backend route handlers.
+* `payment.js`, `sct-payment.js`, `models.js` — Payment logic and data models.
+
+## Local Setup
+1. Install dependencies:
+   ```bash
+   npm install
 # 🛡️ SCTHelpChain International Digital Exchange & AI Madrasa
 **Empowering Faith with Web3 Technology**
 
