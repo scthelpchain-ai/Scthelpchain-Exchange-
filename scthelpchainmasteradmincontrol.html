@@ -1,0 +1,157 @@
+const express = require("express");
+const router = express.Router();
+
+// Master Admin Dashboard Summary
+router.get("/dashboard", requireMasterAdmin, async (req, res) => {
+  try {
+    const stats = await Transaction.aggregate([
+      {
+        $group: {
+          _id: "$status",
+          count: { $sum: 1 },
+          amount: { $sum: "$amount" }
+        }
+      }
+    ]);
+
+    res.json({
+      success: true,
+      platform: "SCT HelpChain",
+      dashboard: stats
+    });
+  } catch ( {
+    res.status(500).json({
+      success: false,
+      message: "Dashboard unavailable"
+    });
+  }
+});
+
+module.exports = router;
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SCT HelpChain | Master Admin</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#080e18;color:#fff;
+ font-family:Arial,sans-serif
+}
+header{
+ background:#101d2d;padding:22px;
+ border-bottom:2px solid #c9a54b
+}
+header h1{color:#e8c66c;margin:0}
+header p{color:#aab8ca}
+.container{padding:20px;max-width:1200px;margin:auto}
+.grid{
+ display:grid;
+ grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+ gap:15px
+}
+.card{
+ background:#142338;border:1px solid #34445a;
+ padding:20px;border-radius:12px
+}
+.card h3{color:#e8c66c;margin-top:0}
+.value{font-size:25px;font-weight:bold}
+button{
+ background:#c9a54b;color:#101820;
+ border:0;padding:11px 16px;
+ border-radius:7px;font-weight:bold;cursor:pointer
+}
+button:disabled{opacity:.5;cursor:not-allowed}
+.status{color:#f1cb68}
+table{width:100%;border-collapse:collapse}
+td,th{padding:12px;border-bottom:1px solid #34445a;text-align:left}
+.panel{overflow-x:auto;margin-top:20px}
+footer{text-align:center;color:#8291a5;padding:25px}
+</style>
+</head>
+<body>
+
+<header>
+<h1>SCT HELPCHAIN</h1>
+<p>GLOBAL MASTER ADMIN · PAYMENT CONTROL CENTER</p>
+</header>
+
+<main class="container">
+
+<h2>Dashboard Overview</h2>
+<div class="grid">
+ <div class="card">
+  <h3>Total Transactions</h3>
+  <div class="value" id="total">—</div>
+ </div>
+ <div class="card">
+  <h3>Successful Payments</h3>
+  <div class="value" id="success">—</div>
+ </div>
+ <div class="card">
+  <h3>Pending Payments</h3>
+  <div class="value" id="pending">—</div>
+ </div>
+ <div class="card">
+  <h3>Failed Payments</h3>
+  <div class="value" id="failed">—</div>
+ </div>
+</div>
+
+<h2>Payment Gateway Management</h2>
+<div class="grid" id="gateways"></div>
+
+<div class="panel card">
+<h3>Recent Transactions</h3>
+<table>
+<thead>
+<tr>
+<th>Transaction ID</th>
+<th>Gateway</th>
+<th>Amount</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody id="transactions">
+<tr><td colspan="4">Connect secure backend to load records.</td></tr>
+</tbody>
+</table>
+</div>
+
+<div class="card" style="margin-top:20px">
+<h3>Charity & AI Madrasa</h3>
+<p>Charity Donation Management</p>
+<p>Student Fee Collection</p>
+<p>Orphan Support Fund</p>
+<p>Donation Reports</p>
+</div>
+
+</main>
+
+<footer>
+SCT HelpChain International Digital Exchange & AI Madrasa
+</footer>
+
+<script>
+const gatewayNames = [
+ "bKash","Nagad","Rocket","Upay",
+ "Bank Transfer","Visa / Mastercard",
+ "SSLCOMMERZ","aamarPay","ShurjoPay",
+ "PayPal","Stripe"
+];
+
+document.getElementById("gateways").innerHTML =
+ gatewayNames.map(name => `
+ <div class="card">
+  <h3>${name}</h3>
+  <p class="status">Pending API Approval</p>
+  <button disabled>Not Connected</button>
+ </div>
+ `).join("");
+</script>
+
+</body>
+</html>
