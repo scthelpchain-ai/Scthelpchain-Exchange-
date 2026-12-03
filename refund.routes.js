@@ -122,3 +122,39 @@ router.post("/admin/:id/approve",
 );
 
 module.exports = router;
+
+const mongoose = require("mongoose");
+
+const refundSchema = new mongoose.Schema({
+  transactionId: {
+    type: String,
+    required: true,
+    index: true
+  },
+  amount: {
+    type: Number,
+    required: true,
+    min: 0.01
+  },
+  reason: {
+    type: String,
+    required: true,
+    maxlength: 500
+  },
+  status: {
+    type: String,
+    enum: [
+      "pending",
+      "approved",
+      "processing",
+      "refunded",
+      "rejected",
+      "failed"
+    ],
+    default: "pending"
+  },
+  approvedBy: String,
+  approvedAt: Date
+}, { timestamps: true });
+
+module.exports = mongoose.model("Refund", refundSchema);
