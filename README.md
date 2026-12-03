@@ -19,7 +19,7 @@
 </p>
 
 <p align="center">
-  <a href="https://scthelpchain.org/">
+  <a href="https://scthelpchainain.org/">
     🌐 OFFICIAL WEBSITE
   </a>
 </p>
