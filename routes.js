@@ -1,4 +1,62 @@
-const express = require('express');
+constexpress = require("express");
+const router = express.Router();
+const crypto = require("crypto");
+
+const auth = require("../middleware/auth");
+
+// Submit a refund request
+router.post("/", auth, async (req, res) => {
+  try {
+    const { transactionId, amount, reason } = req.body;
+
+    if (!transactionId || !amount || !reason) {
+      return res.status(400).json({
+        success: false,
+        message: "Transaction ID, amount and reason are required"
+      });
+    }
+
+    const refundAmount = Number(amount);
+
+    if (!Number.isFinite(refundAmount) || refundAmount <= 0) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid refund amount"
+      });
+    }
+
+    const refundRequest = {
+      id: crypto.randomUUID(),
+      transactionId,
+      userId: req.user.id,
+      amount: refundAmount,
+      reason: String(reason).slice(0, 500),
+      status: "pending",
+      createdAt: new Date().toISOString()
+    };
+
+    // TODO: Save to database.
+    // TODO: Verify original transaction and refundable balance.
+    // Never issue a refund directly from this endpoint.
+
+    return res.status(202).json({
+      success: true,
+      message: "Refund request submitted for review",
+      refund: refundRequest
+    });
+
+  } catch (error) {
+    console.error("Refund error:", error.message);
+
+    return res.status(500).json({
+      success: false,
+      message: "Refund request failed"
+    });
+  }
+});
+
+module.exports = router;
+ express = require('express');
 const router = express.Router();
 const { User, Transaction, SupportTicket } = require('./models');
 
