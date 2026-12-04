@@ -414,7 +414,8 @@ app.listen(PORT, () => {
     "mongoose": "^8.9.5"
   }
 }SCT HELPCHAIN
-     |
+     |npm install express dotenv mongoose
+npm install @ecashbd/bkash @ecashbd/nagad
      v
 Node.js + Express
      |
