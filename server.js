@@ -1,3 +1,351 @@
+'use strict';
+require('dotenv').config();
+const fs = require('fs');
+const path = require('path');
+const crypto = require('crypto');
+const express = require('express');
+const cors = require('cors');
+const helmet = require('helmet');
+const rateLimit = require('express-rate-limit');
+
+const app = express();
+const PORT = Number(process.env.PORT || 5000);
+const ADMIN_API_KEY = process.env.ADMIN_API_KEY || '';
+
+const DATA_DIR = path.join(__dirname, 'data');
+const STORE_FILE = path.join(DATA_DIR, 'store.json');
+
+// bKash Tokenized PGW configuration (optional until merchant credentials are added)
+const BKASH_BASE_URL = (process.env.BKASH_BASE_URL || '').replace(/\/+$/, '');
+const BKASH_APP_KEY = process.env.BKASH_APP_KEY || '';
+const BKASH_APP_SECRET = process.env.BKASH_APP_SECRET || '';
+const BKASH_USERNAME = process.env.BKASH_USERNAME || '';
+const BKASH_PASSWORD = process.env.BKASH_PASSWORD || '';
+
+let cachedBkashToken = null;
+let bkashTokenExpiresAt = 0;
+
+function ensureStore() {
+  if (!fs.existsSync(DATA_DIR)) {
+    fs.mkdirSync(DATA_DIR, { recursive: true });
+  }
+  if (!fs.existsSync(STORE_FILE)) {
+    const initialData = { payments: [], tickets: [] };
+    fs.writeFileSync(STORE_FILE, JSON.stringify(initialData, null, 2), 'utf8');
+  }
+}
+
+function readStore() {
+  ensureStore();
+  try {
+    const raw = fs.readFileSync(STORE_FILE, 'utf8');
+    const parsed = JSON.parse(raw);
+    return {
+      payments: Array.isArray(parsed.payments) ? parsed.payments : [],
+      tickets: Array.isArray(parsed.tickets) ? parsed.tickets : []
+    };
+  } catch (err) {
+    console.error('Failed to read store.json:', err.message);
+    return { payments: [], tickets: [] };
+  }
+}
+
+function writeStore(data) {
+  ensureStore();
+  const tempFile = STORE_FILE + '.tmp';
+  fs.writeFileSync(tempFile, JSON.stringify(data, null, 2), 'utf8');
+  fs.renameSync(tempFile, STORE_FILE);
+}
+
+function requireAdmin(req, res, next) {
+  const providedKey = req.header('x-admin-key') || '';
+  if (!ADMIN_API_KEY || providedKey !== ADMIN_API_KEY) {
+    return res.status(401).json({ success: false, error: 'Unauthorized admin request.' });
+  }
+  return next();
+}
+
+// Obtain and cache bKash id_token (~50 minutes TTL to avoid rate limits)
+async function getBkashToken() {
+  if (cachedBkashToken && Date.now() < bkashTokenExpiresAt) {
+    return cachedBkashToken;
+  }
+  if (!BKASH_BASE_URL || !BKASH_APP_KEY || !BKASH_APP_SECRET || !BKASH_USERNAME || !BKASH_PASSWORD) {
+    throw new Error('bKash PGW credentials are not configured in .env');
+  }
+
+  const res = await fetch(`${BKASH_BASE_URL}/tokenized/checkout/token/grant`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Accept: 'application/json',
+      username: BKASH_USERNAME,
+      password: BKASH_PASSWORD
+    },
+    body: JSON.stringify({
+      app_key: BKASH_APP_KEY,
+      app_secret: BKASH_APP_SECRET
+    })
+  });
+
+  const data = await res.json();
+  if (!res.ok || !data.id_token) {
+    throw new Error(data.statusMessage || data.msg || 'Failed to grant bKash token');
+  }
+
+  cachedBkashToken = data.id_token;
+  bkashTokenExpiresAt = Date.now() + 50 * 60 * 1000;
+  return cachedBkashToken;
+}
+
+// Verify or query a bKash paymentID on the server
+async function verifyBkashPaymentId(paymentID) {
+  const token = await getBkashToken();
+  const headers = {
+    'Content-Type': 'application/json',
+    Accept: 'application/json',
+    authorization: token,
+    'x-app-key': BKASH_APP_KEY
+  };
+
+  // Attempt Execute Payment first
+  const execRes = await fetch(`${BKASH_BASE_URL}/tokenized/checkout/execute`, {
+    method: 'POST',
+    headers,
+    body: JSON.stringify({ paymentID })
+  });
+  const execData = await execRes.json();
+
+  if (execData && execData.transactionStatus === 'Completed') {
+    return {
+      verified: true,
+      status: 'verified',
+      trxID: execData.trxID || null,
+      amount: execData.amount ? Number(execData.amount) : null,
+      raw: execData
+    };
+  }
+
+  // Fallback to Query Payment if execute did not return Completed
+  const queryRes = await fetch(`${BKASH_BASE_URL}/tokenized/checkout/payment/status`, {
+    method: 'POST',
+    headers,
+    body: JSON.stringify({ paymentID })
+  });
+  const queryData = await queryRes.json();
+
+  if (queryData && queryData.transactionStatus === 'Completed') {
+    return {
+      verified: true,
+      status: 'verified',
+      trxID: queryData.trxID || null,
+      amount: queryData.amount ? Number(queryData.amount) : null,
+      raw: queryData
+    };
+  }
+
+  return {
+    verified: false,
+    status: 'pending',
+    trxID: (execData && execData.trxID) || (queryData && queryData.trxID) || null,
+    amount: null,
+    raw: { execute: execData, query: queryData }
+  };
+}
+
+app.disable('x-powered-by');
+app.use(helmet());
+app.use(
+  cors({
+    origin: (process.env.CORS_ORIGIN || 'http://localhost:5500')
+      .split(',')
+      .map((s) => s.trim())
+      .filter(Boolean),
+    methods: ['GET', 'POST', 'PATCH', 'OPTIONS'],
+    allowedHeaders: ['Content-Type', 'x-admin-key']
+  })
+);
+app.use(express.json({ limit: '512kb' }));
+
+const limiter = rateLimit({
+  windowMs: 60 * 1000,
+  limit: 60,
+  standardHeaders: 'draft-7',
+  legacyHeaders: false
+});
+app.use('/api', limiter);
+
+app.get('/api/health', (_req, res) => {
+  res.json({
+    success: true,
+    service: 'SCT HelpChain Payment & Support Backend',
+    bkashPgwhConfigured: Boolean(BKASH_APP_KEY && BKASH_APP_SECRET && BKASH_USERNAME && BKASH_PASSWORD)
+  });
+});
+
+// Verify bKash paymentID via PGW, or log Nagad/Bank submission for verification
+app.post('/api/payments/verify', async (req, res) => {
+  const { channel, amount, trxId, paymentID, senderRef, accountDetails } = req.body || {};
+  const normalizedChannel = String(channel || '').trim().toLowerCase();
+  const numericAmount = Number(amount);
+
+  if (!['bkash', 'nagad', 'bank', 'bank transfer'].includes(normalizedChannel)) {
+    return res.status(400).json({
+      success: false,
+      error: 'Unsupported channel. Use bkash, nagad, or bank.'
+    });
+  }
+
+  if (!Number.isFinite(numericAmount) || numericAmount <= 0) {
+    return res.status(400).json({
+      success: false,
+      error: 'A positive numeric amount is required.'
+    });
+  }
+
+  const cleanTrxId = String(trxId || '').trim();
+  const cleanPaymentId = String(paymentID || '').trim();
+
+  if (!cleanTrxId && !cleanPaymentId) {
+    return res.status(400).json({
+      success: false,
+      error: 'Provide trxId or paymentID for verification.'
+    });
+  }
+
+  const store = readStore();
+
+  // Prevent duplicate processing of the same trxId or paymentID
+  const duplicate = store.payments.find(
+    (p) =>
+      (cleanTrxId && p.trxId && p.trxId.toLowerCase() === cleanTrxId.toLowerCase()) ||
+      (cleanPaymentId && p.paymentID && p.paymentID === cleanPaymentId)
+  );
+  if (duplicate) {
+    return res.json({
+      success: true,
+      duplicate: true,
+      payment: duplicate
+    });
+  }
+
+  let status = 'pending';
+  let verifiedTrxId = cleanTrxId || null;
+  let gatewayMeta = null;
+
+  if (normalizedChannel === 'bkash' && cleanPaymentId) {
+    try {
+      const check = await verifyBkashPaymentId(cleanPaymentId);
+      status = check.status;
+      if (check.trxID) verifiedTrxId = check.trxID;
+      gatewayMeta = { verified: check.verified, transactionStatus: check.raw?.execute?.transactionStatus || check.raw?.query?.transactionStatus || null };
+    } catch (err) {
+      return res.status(502).json({
+        success: false,
+        error: `bKash verification error: ${err.message}`
+      });
+    }
+  }
+
+  const record = {
+    id: 'PAY-' + crypto.randomUUID().slice(0, 8).toUpperCase(),
+    channel: normalizedChannel === 'bank transfer' ? 'bank' : normalizedChannel,
+    amount: numericAmount,
+    currency: 'BDT',
+    trxId: verifiedTrxId,
+    paymentID: cleanPaymentId || null,
+    senderRef: String(senderRef || '').trim() || null,
+    accountDetails: String(accountDetails || '').trim() || null,
+    status,
+    gatewayMeta,
+    createdAt: new Date().toISOString(),
+    updatedAt: new Date().toISOString()
+  };
+
+  store.payments.unshift(record);
+  writeStore(store);
+
+  return res.status(201).json({
+    success: true,
+    duplicate: false,
+    payment: record
+  });
+});
+
+// List recent payment records (masked sensitive details)
+app.get('/api/payments', (_req, res) => {
+  const store = readStore();
+  res.json({
+    success: true,
+    payments: store.payments.slice(0, 100)
+  });
+});
+
+// Admin endpoint to mark a Nagad/Bank/bKash payment as verified or rejected
+app.patch('/api/payments/:id/status', requireAdmin, (req, res) => {
+  const { status } = req.body || {};
+  if (!['pending', 'verified', 'rejected'].includes(status)) {
+    return res.status(400).json({ success: false, error: 'Invalid status value.' });
+  }
+
+  const store = readStore();
+  const payment = store.payments.find((p) => p.id === req.params.id);
+  if (!payment) {
+    return res.status(404).json({ success: false, error: 'Payment record not found.' });
+  }
+
+  payment.status = status;
+  payment.updatedAt = new Date().toISOString();
+  writeStore(store);
+
+  return res.json({ success: true, payment });
+});
+
+// Create a support ticket
+app.post('/api/tickets', (req, res) => {
+  const { name, category, message } = req.body || {};
+  const cleanMessage = String(message || '').trim();
+  if (!cleanMessage) {
+    return res.status(400).json({ success: false, error: 'Ticket message is required.' });
+  }
+
+  const store = readStore();
+  const ticket = {
+    id: 'TKT-' + crypto.randomUUID().slice(0, 8).toUpperCase(),
+    name: String(name || 'Member').trim(),
+    category: String(category || 'General').trim(),
+    message: cleanMessage,
+    status: 'open',
+    createdAt: new Date().toISOString()
+  };
+
+  store.tickets.unshift(ticket);
+  writeStore(store);
+
+  return res.status(201).json({ success: true, ticket });
+});
+
+// List stored support tickets
+app.get('/api/tickets', (_req, res) => {
+  const store = readStore();
+  res.json({
+    success: true,
+    tickets: store.tickets.slice(0, 100)
+  });
+});
+
+app.use((err, _req, res, _next) => {
+  if (err instanceof SyntaxError && 'body' in err) {
+    return res.status(400).json({ success: false, error: 'Invalid JSON payload.' });
+  }
+  console.error('Unhandled error:', err.message);
+  return res.status(500).json({ success: false, error: 'Internal server error.' });
+});
+
+app.listen(PORT, () => {
+  ensureStore();
+  console.log(`SCT HelpChain backend listening on http://localhost:${PORT}`);
+});
 const express = require('express');
 const mongoose = require('mongoose');
 const apiRoutes = require('./routes');
