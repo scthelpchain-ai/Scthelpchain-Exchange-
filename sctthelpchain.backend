@@ -1,0 +1,5 @@
+scthelpchain-backend/
+├── package.json
+├── .env.example
+├── server.js
+└── data/          (auto-created on first run)
