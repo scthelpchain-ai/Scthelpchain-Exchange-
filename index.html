@@ -520,7 +520,695 @@
 </div>
 
 </body><!DOCTYPE html>
+<html la<!DOCTYPE html>
 <html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SCT HelpChain | Master Wallet, AI Madrasah & Live Support</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/ethers/5.7.2/ethers.umd.min.js"></script>
+    <style>
+        :root {
+            --bg-main: #070b14;
+            --bg-card: #111827;
+            --bg-input: #0b1120;
+            --border: #1f2937;
+            --text-main: #f3f4f6;
+            --text-muted: #9ca3af;
+            --gold: #f59e0b;
+            --cyan: #22d3ee;
+            --green: #10b981;
+            --pink: #ec4899;
+            --blue: #3b82f6;
+        }
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            padding: 20px;
+            background: radial-gradient(circle at top, #131c31 0%, var(--bg-main) 65%);
+            color: var(--text-main);
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            line-height: 1.5;
+        }
+        .container { max-width: 1140px; margin: 0 auto; }
+        .header {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-top: 3px solid var(--gold);
+            border-radius: 14px;
+            padding: 22px;
+            margin-bottom: 20px;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+        }
+        .header h1 { margin: 0; font-size: 1.5rem; color: var(--gold); }
+        .header p { margin: 4px 0 0; color: var(--text-muted); font-size: 0.88rem; }
+        .nav-tabs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        .tab-btn {
+            padding: 10px 18px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            background: var(--bg-card);
+            color: var(--text-main);
+            font-weight: 700;
+            cursor: pointer;
+        }
+        .tab-btn.active {
+            background: var(--cyan);
+            color: #083344;
+            border-color: var(--cyan);
+        }
+        .tab-panel { display: none; }
+        .tab-panel.active { display: block; }
+        .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 20px; margin-bottom: 20px; }
+        .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin-bottom: 20px; }
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 20px;
+        }
+        .card h2, .card h3 { margin-top: 0; font-size: 1.1rem; }
+        .stat-label { font-size: 0.78rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; }
+        .stat-value { font-size: 1.45rem; font-weight: 700; margin-top: 6px; color: var(--cyan); word-break: break-all; }
+        label { display: block; font-size: 0.84rem; color: var(--text-muted); margin-top: 10px; }
+        input, select, textarea {
+            width: 100%;
+            padding: 10px 12px;
+            margin-top: 6px;
+            background: var(--bg-input);
+            border: 1px solid #374151;
+            border-radius: 8px;
+            color: var(--text-main);
+            font-size: 0.92rem;
+        }
+        button.action-btn {
+            width: 100%;
+            padding: 11px 16px;
+            margin-top: 12px;
+            border: none;
+            border-radius: 8px;
+            font-weight: 700;
+            font-size: 0.92rem;
+            cursor: pointer;
+        }
+        .btn-green { background: var(--green); color: #052e16; }
+        .btn-cyan { background: var(--cyan); color: #083344; }
+        .btn-gold { background: var(--gold); color: #1f1300; }
+        .btn-pink { background: var(--pink); color: #ffffff; }
+        .btn-blue { background: var(--blue); color: #ffffff; }
+        .status-box {
+            margin-top: 12px;
+            padding: 12px;
+            border-radius: 8px;
+            background: var(--bg-input);
+            border: 1px solid #374151;
+            font-size: 0.85rem;
+            word-break: break-all;
+            white-space: pre-wrap;
+        }
+        .mono { font-family: Consolas, Monaco, monospace; font-size: 0.84rem; }
+        .ledger-item {
+            padding: 10px 12px;
+            border-radius: 8px;
+            background: var(--bg-input);
+            border-left: 3px solid var(--cyan);
+            margin-bottom: 10px;
+            font-size: 0.85rem;
+        }
+        .badge {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 999px;
+            font-size: 0.74rem;
+            font-weight: 700;
+            background: rgba(16, 185, 129, 0.15);
+            color: var(--green);
+        }
+        /* Floating Live Support Widget */
+        .support-fab {
+            position: fixed;
+            right: 20px;
+            bottom: 20px;
+            z-index: 999;
+            background: var(--green);
+            color: #052e16;
+            border: none;
+            border-radius: 999px;
+            padding: 14px 20px;
+            font-weight: 800;
+            cursor: pointer;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+        }
+        .support-drawer {
+            display: none;
+            position: fixed;
+            right: 20px;
+            bottom: 76px;
+            width: 340px;
+            max-width: calc(100vw - 40px);
+            z-index: 999;
+            background: var(--bg-card);
+            border: 1px solid var(--green);
+            border-radius: 14px;
+            padding: 18px;
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.65);
+        }
+        .support-drawer.open { display: block; }
+    </style>
+</head>
+<body>
+<div class="container">
+
+    <div class="header">
+        <div>
+            <h1>SCT HELPCHAIN GLOBAL PLATFORM</h1>
+            <p>Protocol: <strong class="mono">102740</strong> | Agent ID: <strong class="mono">12-15-27</strong> | Master Vault: <span class="mono" style="color:var(--green);">0x9e5b19128A8675B3B06CdB55E982e685684199D0</span></p>
+        </div>
+        <div style="min-width: 240px;">
+            <button type="button" class="action-btn btn-green" style="margin-top:0;" id="connectBtn" onclick="connectWallet()">Connect Wallet (MetaMask / Web3)</button>
+        </div>
+    </div>
+
+    <div class="nav-tabs">
+        <button type="button" class="tab-btn active" onclick="switchTab('wallet', this)">Master Live Wallet & Gateway</button>
+        <button type="button" class="tab-btn" onclick="switchTab('madrasah', this)">Global AI Madrasah</button>
+        <button type="button" class="tab-btn" onclick="switchTab('support', this)">Live Support & Tickets</button>
+    </div>
+
+    <!-- TAB 1: MASTER LIVE WALLET & PAYMENT GATEWAY -->
+    <div id="tab-wallet" class="tab-panel active">
+        <div class="grid-4">
+            <div class="card">
+                <div class="stat-label">Active / Master Address</div>
+                <div class="stat-value mono" id="activeAddressDisplay" style="font-size: 0.92rem; color: var(--gold);">0x9e5b19128A8675B3B06CdB55E982e685684199D0</div>
+                <div style="margin-top: 8px;"><span class="badge">BSC Mainnet (Chain 56)</span></div>
+            </div>
+            <div class="card">
+                <div class="stat-label">Live USDT Balance (BEP-20)</div>
+                <div class="stat-value" id="liveUsdtBalance">Loading...</div>
+                <button type="button" class="action-btn btn-cyan" style="padding: 8px; margin-top: 10px; font-size: 0.8rem;" onclick="refreshLiveBalances()">Refresh Live Balance</button>
+            </div>
+            <div class="card">
+                <div class="stat-label">Live BNB Balance</div>
+                <div class="stat-value" id="liveBnbBalance" style="color: var(--gold);">Loading...</div>
+                <div style="font-size: 0.8rem; color: var(--text-muted); margin-top: 8px;">Gas & Native Settlement</div>
+            </div>
+            <div class="card">
+                <div class="stat-label">Est. BDT Value</div>
+                <div class="stat-value" id="liveBdtEstimate" style="color: var(--green);">Calculating...</div>
+                <label style="margin-top: 6px; font-size: 0.75rem;">1 USDT = <input type="number" id="usdtToBdtRate" value="120" step="0.5" oninput="recalculateBdt()" style="width: 80px; display: inline-block; padding: 4px 6px; font-size: 0.8rem;"> BDT</label>
+            </div>
+        </div>
+
+        <div class="grid-2">
+            <div class="card">
+                <h3>1. Wallet Lookup & Key Generator</h3>
+                <label>Check Any EVM Address or Private Key (Read-Only Live Balance)</label>
+                <input type="text" id="lookupAddressInput" placeholder="0x... address or private key">
+                <button type="button" class="action-btn btn-blue" onclick="checkCustomAddress()">Check Live USDT & BNB</button>
+                <button type="button" class="action-btn btn-gold" onclick="generateNewWallet()">Generate New Wallet Keypair</button>
+                <div class="status-box" id="walletToolOutput">Enter an address above or generate a new wallet. Never share private keys publicly.</div>
+            </div>
+
+            <div class="card">
+                <h3>2. Direct Crypto Transfer (BNB / USDT BEP-20)</h3>
+                <label>Asset Type</label>
+                <select id="cryptoAssetType">
+                    <option value="USDT">USDT (BSC BEP-20)</option>
+                    <option value="BNB">BNB (BSC Native)</option>
+                </select>
+                <label>Recipient Wallet Address</label>
+                <input type="text" id="recipientWalletInput" value="0x9e5b19128A8675B3B06CdB55E982e685684199D0">
+                <label>Amount</label>
+                <input type="number" id="cryptoSendAmountInput" step="0.01" placeholder="e.g. 10">
+                <button type="button" class="action-btn btn-green" onclick="sendCryptoTransaction()">Send via Connected Wallet</button>
+                <div class="status-box" id="cryptoTxStatus">Ready for on-chain transaction signing.</div>
+            </div>
+        </div>
+
+        <div class="grid-2">
+            <div class="card">
+                <h3>3. bKash, Nagad & Bank Payment Gateway</h3>
+                <label>Payment Channel</label>
+                <select id="fiatChannelSelect" onchange="updateFiatInstructions()">
+                    <option value="bKash">bKash (01974522152)</option>
+                    <option value="Nagad">Nagad</option>
+                    <option value="Bank Transfer">Bank Transfer</option>
+                </select>
+                <label>Account / Bank Details</label>
+                <input type="text" id="fiatAccountDetails" value="bKash: 01974522152 (Send Money / Payment)">
+                <label>Amount (BDT)</label>
+                <input type="number" id="fiatAmountInput" placeholder="Enter BDT amount">
+                <label>Sender Number / Bank Ref / Transaction ID (TrxID)</label>
+                <input type="text" id="fiatTrxIdInput" placeholder="Enter TrxID or Bank Reference">
+                <button type="button" class="action-btn btn-pink" onclick="recordFiatPayment()">Submit Payment & Log Receipt</button>
+                <div class="status-box" id="fiatPaymentStatus">Select a channel and enter TrxID to log a payment submission.</div>
+            </div>
+
+            <div class="card">
+                <h3>4. Activity & Payment Ledger</h3>
+                <div style="display: flex; gap: 10px; margin-bottom: 10px;">
+                    <button type="button" class="action-btn btn-cyan" style="margin-top: 0; padding: 8px;" onclick="exportLedgerJson()">Export JSON</button>
+                    <button type="button" class="action-btn btn-gold" style="margin-top: 0; padding: 8px;" onclick="clearLedger()">Clear Log</button>
+                </div>
+                <div id="activityLedger"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- TAB 2: GLOBAL FIRST AI MADRASAH -->
+    <div id="tab-madrasah" class="tab-panel">
+        <div class="grid-2">
+            <div class="card">
+                <h3>Global First AI Madrasah — Study & Curriculum</h3>
+                <label>Study Track</label>
+                <select id="madrasahTrack" onchange="renderCurriculumNotes()">
+                    <option value="tajweed">Qaida & Tajweed (Makhraj & Pronunciation)</option>
+                    <option value="quran_tafseer">Quranic Comprehension & Tafseer Basics</option>
+                    <option value="seerah_akhlaq">Seerah, Daily Duas & Islamic Ethics</option>
+                    <option value="arabic_digital">Arabic Vocabulary & Digital Literacy</option>
+                </select>
+                <label>Language Preference</label>
+                <select id="madrasahLang">
+                    <option value="English">English</option>
+                    <option value="Bangla">Bangla (বাংলা)</option>
+                    <option value="Arabic with English explanation">Arabic + English</option>
+                </select>
+                <div class="status-box" id="curriculumBox"></div>
+            </div>
+
+            <div class="card">
+                <h3>AI Madrasah Tutor (Gemini API)</h3>
+                <label>Gemini API Key (Used only in your browser session; never hardcoded)</label>
+                <input type="password" id="geminiApiKeyInput" placeholder="Paste Gemini API key to enable live AI tutor">
+                <label>Ask a Question (Tajweed rule, Dua meaning, Hadith context, or Study Plan)</label>
+                <textarea id="madrasahPromptInput" rows="3" placeholder="Example: Explain the rules of Noon Saakinah clearly with examples."></textarea>
+                <button type="button" class="action-btn btn-green" onclick="askAiMadrasah()">Ask AI Madrasah Tutor</button>
+                <div class="status-box" id="madrasahAiOutput">Enter your Gemini API key above and ask a study question.</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- TAB 3: LIVE SUPPORT & TICKETS -->
+    <div id="tab-support" class="tab-panel">
+        <div class="grid-2">
+            <div class="card">
+                <h3>Live Support Helpdesk</h3>
+                <p style="color:var(--text-muted); font-size:0.9rem;">Need help with wallet connection, USDT (BEP-20) gas fees, bKash/Nagad/Bank TrxID verification, or AI Madrasah access?</p>
+                <label>Support Contact Link (WhatsApp / Telegram / Mailto)</label>
+                <input type="text" id="supportContactUrl" value="mailto:support@scthelpchain.org">
+                <button type="button" class="action-btn btn-cyan" onclick="openExternalSupport()">Open Direct Support Channel</button>
+                <div class="status-box">
+                    <strong>Quick Troubleshooting:</strong>
+                    1. For live USDT/BNB balances, ensure BSC RPC is reachable or connect MetaMask on BNB Smart Chain (Chain ID 56).
+                    2. For bKash, Nagad, or Bank transfers, always record the exact TrxID/Reference in the Payment Gateway tab.
+                    3. Never share seed phrases or private keys with anyone in support.
+                </div>
+            </div>
+
+            <div class="card">
+                <h3>Submit Support Ticket</h3>
+                <label>Your Name or Member ID</label>
+                <input type="text" id="ticketUserInput" placeholder="Enter your name or ID">
+                <label>Issue Category</label>
+                <select id="ticketCategorySelect">
+                    <option value="Wallet & Balance">Wallet & Live Balance</option>
+                    <option value="bKash / Nagad / Bank">bKash / Nagad / Bank Payment</option>
+                    <option value="Crypto USDT">Crypto USDT Transfer</option>
+                    <option value="AI Madrasah">Global AI Madrasah</option>
+                </select>
+                <label>Message</label>
+                <textarea id="ticketMessageInput" rows="3" placeholder="Describe your issue or reference ID..."></textarea>
+                <button type="button" class="action-btn btn-blue" onclick="submitSupportTicket()">Submit Ticket to Activity Log</button>
+                <div class="status-box" id="ticketStatusBox">No support ticket submitted yet.</div>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<!-- Floating Live Support Button & Drawer -->
+<button type="button" class="support-fab" onclick="toggleSupportDrawer()">Live Support</button>
+<div class="support-drawer" id="supportDrawer">
+    <h3 style="margin:0 0 8px; color:var(--green);">Live Support Help</h3>
+    <p style="margin:0 0 10px; font-size:0.82rem; color:var(--text-muted);">Quick help for Wallet, bKash/Nagad/Bank, USDT, and AI Madrasah.</p>
+    <input type="text" id="quickSupportInput" placeholder="Type your question or issue...">
+    <button type="button" class="action-btn btn-green" style="padding:9px;" onclick="handleQuickSupport()">Get Instant Guide</button>
+    <button type="button" class="action-btn btn-cyan" style="padding:8px; margin-top:8px;" onclick="openExternalSupport()">Contact Support Desk</button>
+    <div class="status-box" id="quickSupportReply" style="margin-top:10px; font-size:0.8rem;">Ask about balances, TrxID logging, or AI Madrasah.</div>
+</div>
+
+<script>
+    const MASTER_VAULT_ADDRESS = "0x9e5b19128A8675B3B06CdB55E982e685684199D0";
+    const BSC_USDT_CONTRACT = "0x55d398326f99059fF775485246999027B3197955";
+    const BSC_RPC_URLS = [
+        "https://bsc-dataseed.binance.org/",
+        "https://bsc-dataseed1.defibit.io/",
+        "https://binance.llamarpc.com"
+    ];
+    const ERC20_ABI = [
+        "function balanceOf(address owner) view returns (uint256)",
+        "function decimals() view returns (uint8)",
+        "function transfer(address to, uint256 amount) returns (bool)"
+    ];
+
+    let readProvider = null;
+    let connectedAddress = MASTER_VAULT_ADDRESS;
+    let lastUsdtFloat = 0;
+    let ledgerEntries = JSON.parse(localStorage.getItem("sct_master_ledger") || "[]");
+
+    function switchTab(tabName, btnEl) {
+        document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
+        document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+        document.getElementById("tab-" + tabName).classList.add("active");
+        if (btnEl) btnEl.classList.add("active");
+    }
+
+    function toggleSupportDrawer() {
+        document.getElementById("supportDrawer").classList.toggle("open");
+    }
+
+    function openExternalSupport() {
+        const url = document.getElementById("supportContactUrl").value.trim();
+        if (!url) return;
+        if (url.startsWith("mailto:")) {
+            window.location.href = url;
+        } else {
+            window.open(url, "_blank", "noopener,noreferrer");
+        }
+    }
+
+    function handleQuickSupport() {
+        const q = document.getElementById("quickSupportInput").value.trim().toLowerCase();
+        const reply = document.getElementById("quickSupportReply");
+        if (!q) {
+            reply.innerText = "Please type a question first.";
+            return;
+        }
+        if (q.includes("bkash") || q.includes("nagad") || q.includes("bank") || q.includes("trx")) {
+            reply.innerText = "Go to 'bKash, Nagad & Bank Payment Gateway', select your channel, enter the BDT amount and exact TrxID/Reference, and click 'Submit Payment & Log Receipt'.";
+        } else if (q.includes("usdt") || q.includes("bnb") || q.includes("balance") || q.includes("wallet")) {
+            reply.innerText = "Click 'Refresh Live Balance' to query on-chain BSC USDT/BNB balances, or click 'Connect Wallet' to view and send from your own MetaMask account.";
+        } else if (q.includes("madrasah") || q.includes("ai") || q.includes("tajweed")) {
+            reply.innerText = "Open the 'Global AI Madrasah' tab, select your curriculum track, paste your Gemini API key, and ask study questions.";
+        } else {
+            reply.innerText = "You can also submit a detailed ticket under the 'Live Support & Tickets' tab or click 'Contact Support Desk'.";
+        }
+    }
+
+    function submitSupportTicket() {
+        const user = document.getElementById("ticketUserInput").value.trim() || "Member";
+        const cat = document.getElementById("ticketCategorySelect").value;
+        const msg = document.getElementById("ticketMessageInput").value.trim();
+        const status = document.getElementById("ticketStatusBox");
+        if (!msg) {
+            status.innerText = "Please enter a support message before submitting.";
+            return;
+        }
+        const ticketId = "TKT-" + Date.now();
+        const summary = ticketId + " | " + user + " | [" + cat + "] " + msg;
+        status.innerText = "Ticket logged: " + summary;
+        addLedgerEntry("SUPPORT", summary);
+        document.getElementById("ticketMessageInput").value = "";
+    }
+
+    function renderCurriculumNotes() {
+        const track = document.getElementById("madrasahTrack").value;
+        const box = document.getElementById("curriculumBox");
+        const notes = {
+            tajweed: "Track: Qaida & Tajweed\n• Arabic alphabet articulation points (Makharij)\n• Noon Saakinah & Tanween rules (Izhar, Idgham, Iqlab, Ikhfa)\n• Meem Saakinah & Madd elongation basics",
+            quran_tafseer: "Track: Quranic Comprehension & Tafseer Basics\n• Key themes of short Surahs\n• Context of revelation (Asbab al-Nuzul) fundamentals\n• Practical daily reflection and memorization review",
+            seerah_akhlaq: "Track: Seerah, Daily Duas & Islamic Ethics\n• Morning & evening supplications (Adhkar)\n• Character building, honesty, service, and community care\n• Key milestones of Prophetic biography",
+            arabic_digital: "Track: Arabic Vocabulary & Digital Literacy\n• Everyday Quranic and conversational Arabic roots\n• Safe digital research, study organization, and AI assistance"
+        };
+        box.innerText = notes[track] || "";
+    }
+
+    async function askAiMadrasah() {
+        const apiKey = document.getElementById("geminiApiKeyInput").value.trim();
+        const promptText = document.getElementById("madrasahPromptInput").value.trim();
+        const lang = document.getElementById("madrasahLang").value;
+        const track = document.getElementById("madrasahTrack").value;
+        const outBox = document.getElementById("madrasahAiOutput");
+
+        if (!apiKey) {
+            outBox.innerText = "Please enter a Gemini API key first.";
+            return;
+        }
+        if (!promptText) {
+            outBox.innerText = "Please enter a study question.";
+            return;
+        }
+
+        outBox.innerText = "Consulting AI Madrasah tutor...";
+        const fullPrompt = "You are an educational tutor for Global First AI Madrasah (track: " + track + "). Respond clearly and respectfully in " + lang + ". Question: " + promptText;
+
+        try {
+            const response = await fetch(
+                "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=" + encodeURIComponent(apiKey),
+                {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        contents: [{ parts: [{ text: fullPrompt }] }]
+                    })
+                }
+            );
+            const data = await response.json();
+            if (!response.ok) {
+                outBox.innerText = "API Error: " + (data.error && data.error.message ? data.error.message : response.statusText);
+                return;
+            }
+            const answer = data.candidates?.[0]?.content?.parts?.[0]?.text || "No response text returned.";
+            outBox.innerText = answer;
+        } catch (err) {
+            outBox.innerText = "Request failed: " + err.message;
+        }
+    }
+
+    async function getReadProvider() {
+        if (readProvider) return readProvider;
+        for (const url of BSC_RPC_URLS) {
+            try {
+                const p = new ethers.providers.JsonRpcProvider(url);
+                await p.getBlockNumber();
+                readProvider = p;
+                return readProvider;
+            } catch (_) {}
+        }
+        throw new Error("Unable to reach BSC RPC endpoint.");
+    }
+
+    function updateFiatInstructions() {
+        const channel = document.getElementById("fiatChannelSelect").value;
+        const detailsInput = document.getElementById("fiatAccountDetails");
+        if (channel === "bKash") {
+            detailsInput.value = "bKash: 01974522152 (Send Money / Payment)";
+        } else if (channel === "Nagad") {
+            detailsInput.value = "Nagad: Configure Official Nagad Number";
+        } else {
+            detailsInput.value = "Bank: Configure Bank Name, Account Number & Branch";
+        }
+    }
+
+    async function connectWallet() {
+        if (!window.ethereum) {
+            alert("No Web3 wallet detected. Please install MetaMask or open in a Web3 browser.");
+            return;
+        }
+        try {
+            const accounts = await window.ethereum.request({ method: "eth_requestAccounts" });
+            connectedAddress = accounts[0];
+            document.getElementById("activeAddressDisplay").innerText = connectedAddress;
+            document.getElementById("connectBtn").innerText = "Connected: " + connectedAddress.slice(0, 6) + "..." + connectedAddress.slice(-4);
+            await refreshLiveBalances();
+            addLedgerEntry("WALLET", "Connected MetaMask address " + connectedAddress);
+        } catch (err) {
+            alert("Wallet connection failed: " + err.message);
+        }
+    }
+
+    async function fetchAddressBalances(address) {
+        const provider = await getReadProvider();
+        const bnbWei = await provider.getBalance(address);
+        const bnbFormatted = parseFloat(ethers.utils.formatEther(bnbWei)).toFixed(4);
+
+        const usdtContract = new ethers.Contract(BSC_USDT_CONTRACT, ERC20_ABI, provider);
+        const [rawBal, decimals] = await Promise.all([
+            usdtContract.balanceOf(address),
+            usdtContract.decimals()
+        ]);
+        const usdtFormatted = parseFloat(ethers.utils.formatUnits(rawBal, decimals));
+        return { bnb: bnbFormatted, usdt: usdtFormatted };
+    }
+
+    async function refreshLiveBalances() {
+        try {
+            const target = connectedAddress || MASTER_VAULT_ADDRESS;
+            const { bnb, usdt } = await fetchAddressBalances(target);
+            lastUsdtFloat = usdt;
+            document.getElementById("liveUsdtBalance").innerText = usdt.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 4 }) + " USDT";
+            document.getElementById("liveBnbBalance").innerText = bnb + " BNB";
+            recalculateBdt();
+        } catch (err) {
+            document.getElementById("liveUsdtBalance").innerText = "RPC Error";
+            document.getElementById("liveBnbBalance").innerText = "RPC Error";
+        }
+    }
+
+    function recalculateBdt() {
+        const rate = parseFloat(document.getElementById("usdtToBdtRate").value) || 0;
+        const bdt = lastUsdtFloat * rate;
+        document.getElementById("liveBdtEstimate").innerText = bdt.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " BDT";
+    }
+
+    async function checkCustomAddress() {
+        const raw = document.getElementById("lookupAddressInput").value.trim();
+        const box = document.getElementById("walletToolOutput");
+        if (!raw) {
+            box.innerText = "Please enter an address or private key.";
+            return;
+        }
+        try {
+            let addr = raw;
+            if (!ethers.utils.isAddress(raw)) {
+                const walletFromKey = new ethers.Wallet(raw);
+                addr = walletFromKey.address;
+            }
+            const { bnb, usdt } = await fetchAddressBalances(addr);
+            box.innerText = "Address: " + addr + "\nLive USDT: " + usdt.toFixed(4) + " USDT\nLive BNB: " + bnb + " BNB";
+        } catch (err) {
+            box.innerText = "Lookup failed: " + err.message;
+        }
+    }
+
+    function generateNewWallet() {
+        const wallet = ethers.Wallet.createRandom();
+        document.getElementById("walletToolOutput").innerText =
+            "New Address: " + wallet.address + "\n" +
+            "Private Key: " + wallet.privateKey + "\n" +
+            "Seed Phrase: " + wallet.mnemonic.phrase;
+    }
+
+    async function sendCryptoTransaction() {
+        const statusBox = document.getElementById("cryptoTxStatus");
+        if (!window.ethereum) {
+            statusBox.innerText = "MetaMask / Web3 provider is required to sign and send transactions.";
+            return;
+        }
+        const asset = document.getElementById("cryptoAssetType").value;
+        const toAddr = document.getElementById("recipientWalletInput").value.trim();
+        const amountStr = document.getElementById("cryptoSendAmountInput").value.trim();
+        const amountNum = parseFloat(amountStr);
+
+        if (!ethers.utils.isAddress(toAddr) || !(amountNum > 0)) {
+            statusBox.innerText = "Enter a valid recipient 0x address and positive amount.";
+            return;
+        }
+
+        try {
+            const web3Provider = new ethers.providers.Web3Provider(window.ethereum);
+            await web3Provider.send("eth_requestAccounts", []);
+            const signer = web3Provider.getSigner();
+
+            let tx;
+            if (asset === "BNB") {
+                tx = await signer.sendTransaction({
+                    to: toAddr,
+                    value: ethers.utils.parseEther(amountStr)
+                });
+            } else {
+                const usdtContract = new ethers.Contract(BSC_USDT_CONTRACT, ERC20_ABI, signer);
+                const decimals = await usdtContract.decimals();
+                tx = await usdtContract.transfer(toAddr, ethers.utils.parseUnits(amountStr, decimals));
+            }
+
+            statusBox.innerText = "Transaction broadcast: " + tx.hash;
+            addLedgerEntry(asset + "_TX", "Sent " + amountStr + " " + asset + " to " + toAddr + " | Hash: " + tx.hash);
+            await tx.wait();
+            await refreshLiveBalances();
+        } catch (err) {
+            statusBox.innerText = "Transaction cancelled or failed: " + err.message;
+        }
+    }
+
+    function recordFiatPayment() {
+        const channel = document.getElementById("fiatChannelSelect").value;
+        const details = document.getElementById("fiatAccountDetails").value.trim();
+        const amount = parseFloat(document.getElementById("fiatAmountInput").value);
+        const trxId = document.getElementById("fiatTrxIdInput").value.trim();
+        const statusBox = document.getElementById("fiatPaymentStatus");
+
+        if (!(amount > 0) || !trxId) {
+            statusBox.innerText = "Please enter a valid BDT amount and Transaction/Bank Reference ID.";
+            return;
+        }
+
+        const refCode = "PAY-" + Date.now();
+        const summary = refCode + " | " + channel + " | " + amount + " BDT | TrxID: " + trxId + " | " + details;
+        statusBox.innerText = "Logged: " + summary;
+        addLedgerEntry(channel.toUpperCase(), summary);
+
+        document.getElementById("fiatAmountInput").value = "";
+        document.getElementById("fiatTrxIdInput").value = "";
+    }
+
+    function addLedgerEntry(type, message) {
+        ledgerEntries.unshift({
+            time: new Date().toLocaleString(),
+            type: type,
+            message: message
+        });
+        localStorage.setItem("sct_master_ledger", JSON.stringify(ledgerEntries));
+        renderLedger();
+    }
+
+    function renderLedger() {
+        const container = document.getElementById("activityLedger");
+        if (!ledgerEntries.length) {
+            container.innerHTML = '<div class="status-box">No transactions recorded in this browser session yet.</div>';
+            return;
+        }
+        container.innerHTML = ledgerEntries.map(item =>
+            '<div class="ledger-item"><strong>[' + item.type + ']</strong> ' + item.message +
+            '<div style="color:var(--text-muted); font-size:0.75rem; margin-top:4px;">' + item.time + '</div></div>'
+        ).join("");
+    }
+
+    function exportLedgerJson() {
+        const blob = new Blob([JSON.stringify(ledgerEntries, null, 2)], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "sct-master-ledger.json";
+        a.click();
+        URL.revokeObjectURL(url);
+    }
+
+    function clearLedger() {
+        ledgerEntries = [];
+        localStorage.removeItem("sct_master_ledger");
+        renderLedger();
+    }
+
+    window.addEventListener("DOMContentLoaded", () => {
+        renderCurriculumNotes();
+        renderLedger();
+        refreshLiveBalances();
+    });
+</script>
+</body>
+</html>
+ng="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
