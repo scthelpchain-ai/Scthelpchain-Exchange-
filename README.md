@@ -1,3 +1,29 @@
+# SCTHelpChain International
+
+**Digital Exchange • Payment Gateway • Global Charity • AI Madrasa**
+
+Led by **Md. Habibur Rahman Antor (HR Antor)**, SCTHelpChain International brings together AI-assisted Islamic and digital learning, transparent humanitarian/charity support, and multi-channel payment and Web3 wallet workflows.
+
+## Core Pillars
+
+* **Global AI Madrasa:** Structured study tracks covering Qaida & Tajweed, Quranic comprehension, Seerah & daily Duas, and Arabic alongside modern digital skills.
+* **Digital Exchange & Payment Gateway:** Multi-channel workflows supporting Web3 wallets (BSC BEP-20 / Ethereum) as well as bKash, Nagad, and Bank transfer records and verification.
+* **Global Charity:** Humanitarian initiatives supporting orphan students, underprivileged families, and educational access.
+* **Live Support:** Built-in helpdesk guidance and ticket tracking for members, learners, and contributors.
+
+## Repository Structure
+
+* `index.html` — Main frontend interface (compatible with static hosting and backend API integration).
+* `admin.html` — Administrative portal interface.
+* `server.js` — Node.js / Express backend entry point.
+* `package.json` — Node.js dependencies and scripts.
+* `.env.example` — Template for required server environment variables (never commit real secrets).
+
+## Local Setup
+
+1. Install dependencies:
+   ```bash
+   npm install
 <p align="center">
   <img src="https://readme-typing-svg.herokuapp.com?font=Orbitron&size=28&color=FFD700&center=true&vCenter=true&width=800&lines=SCTHelpChain+International;AI+Madrasa;Digital+Exchange;Payment+Gateway+%26+Charity" />
 </p>
