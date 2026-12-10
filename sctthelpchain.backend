@@ -3,3 +3,8 @@ scthelpchain-backend/
 ├── .env.example
 ├── server.js
 └── data/          (auto-created on first run)
+feat: add Master Live Wallet (BSC USDT/BNB), bKash/Nagad/Bank payment gateway, Global AI Madrasah, Live Support, and Express verification backend
+git status
+git add .
+git commit -m "feat: add Master Live Wallet, bKash/Nagad/Bank gateway, Global AI Madrasah, and Express backend"
+git push origin main
