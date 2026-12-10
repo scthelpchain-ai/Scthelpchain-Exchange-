@@ -33,7 +33,8 @@ function ensureStore() {
     const initialData = { payments: [], tickets: [] };
     fs.writeFileSync(STORE_FILE, JSON.stringify(initialData, null, 2), 'utf8');
   }
-}
+}npm start
+
 
 function readStore() {
   ensureStore();
