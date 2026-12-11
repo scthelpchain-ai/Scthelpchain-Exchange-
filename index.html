@@ -4033,7 +4033,17 @@ input {
   font-weight: bold;
 }
 </style>
-</head>
+</head>[build]
+  publish = "."
+  command = ""
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Frame-Options = "DENY"
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+
 <body>
 <div class="container">
 <h1>SCT HelpChain AI</h1>
