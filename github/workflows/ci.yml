@@ -1,3 +1,31 @@
+name: SCT HelpChain CI Check
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Verify package.json and server.js syntax
+        run: |
+          node -e "JSON.parse(require('fs').readFileSync('package.json', 'utf8')); console.log('package.json valid');"
+          node --check server.js
+
+      - name: Verify index.html exists and is non-empty
+        run: |
+          test -s index.html && echo "index.html OK"
 # This is a basic workflow to help you get started with Actions
 
 name: CI
