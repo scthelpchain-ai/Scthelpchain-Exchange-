@@ -8,3 +8,4 @@ git status
 git add .
 git commit -m "feat: add Master Live Wallet, bKash/Nagad/Bank gateway, Global AI Madrasah, and Express backend"
 git push origin main
+return (document.getElementById("apiBaseUrlInput").value || "https://scthelpchain-backend.onrender.com/api").replace(/\/+$/, "");
