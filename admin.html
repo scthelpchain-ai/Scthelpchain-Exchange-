@@ -3158,3 +3158,371 @@ path = "/mnt/data/LICENSE"
 with open(path, "w", encoding="utf-8") as f:
     f.write(license_text)
 print(path)
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SCT HelpChain | Admin Payment & Ticket Console</title>
+    <style>
+        :root {
+            --bg-main: #070b14;
+            --bg-card: #111827;
+            --bg-input: #0b1120;
+            --border: #1f2937;
+            --text-main: #f3f4f6;
+            --text-muted: #9ca3af;
+            --gold: #f59e0b;
+            --cyan: #22d3ee;
+            --green: #10b981;
+            --red: #ef4444;
+            --blue: #3b82f6;
+        }
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            padding: 20px;
+            background: radial-gradient(circle at top, #131c31 0%, var(--bg-main) 65%);
+            color: var(--text-main);
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            line-height: 1.5;
+        }
+        .container { max-width: 1160px; margin: 0 auto; }
+        .header {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-top: 3px solid var(--gold);
+            border-radius: 14px;
+            padding: 22px;
+            margin-bottom: 20px;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 14px;
+        }
+        .header h1 { margin: 0; font-size: 1.5rem; color: var(--gold); }
+        .header p { margin: 4px 0 0; color: var(--text-muted); font-size: 0.88rem; }
+        .nav-link {
+            color: var(--cyan);
+            text-decoration: none;
+            font-weight: 700;
+            font-size: 0.9rem;
+            padding: 8px 14px;
+            border: 1px solid #1e3a5f;
+            border-radius: 8px;
+            background: var(--bg-input);
+        }
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+        .card h2, .card h3 { margin-top: 0; font-size: 1.1rem; }
+        .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
+        .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 20px; }
+        label { display: block; font-size: 0.82rem; color: var(--text-muted); margin-top: 8px; }
+        input, select {
+            width: 100%;
+            padding: 10px 12px;
+            margin-top: 5px;
+            background: var(--bg-input);
+            border: 1px solid #374151;
+            border-radius: 8px;
+            color: var(--text-main);
+            font-size: 0.92rem;
+        }
+        button {
+            padding: 9px 14px;
+            border: none;
+            border-radius: 8px;
+            font-weight: 700;
+            font-size: 0.86rem;
+            cursor: pointer;
+        }
+        .btn-cyan { background: var(--cyan); color: #083344; }
+        .btn-green { background: var(--green); color: #052e16; }
+        .btn-red { background: var(--red); color: #ffffff; }
+        .btn-gold { background: var(--gold); color: #1f1300; }
+        .mono { font-family: Consolas, Monaco, monospace; font-size: 0.82rem; }
+        .status-box {
+            margin-top: 12px;
+            padding: 12px;
+            border-radius: 8px;
+            background: var(--bg-input);
+            border: 1px solid #374151;
+            font-size: 0.85rem;
+            white-space: pre-wrap;
+            word-break: break-word;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 12px;
+            font-size: 0.86rem;
+        }
+        th, td {
+            text-align: left;
+            padding: 10px 12px;
+            border-bottom: 1px solid var(--border);
+            vertical-align: top;
+        }
+        th { color: var(--text-muted); font-size: 0.78rem; text-transform: uppercase; }
+        .table-wrap { overflow-x: auto; }
+        .pill {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 999px;
+            font-size: 0.74rem;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+        .pill-pending { background: rgba(245, 158, 11, 0.18); color: var(--gold); }
+        .pill-verified { background: rgba(16, 185, 129, 0.18); color: var(--green); }
+        .pill-rejected { background: rgba(239, 68, 68, 0.18); color: #fca5a5; }
+        .pill-open { background: rgba(34, 211, 238, 0.18); color: var(--cyan); }
+        .action-row { display: flex; gap: 6px; flex-wrap: wrap; }
+        .ticket-item {
+            padding: 12px;
+            border-radius: 8px;
+            background: var(--bg-input);
+            border-left: 3px solid var(--cyan);
+            margin-bottom: 10px;
+            font-size: 0.86rem;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+
+    <div class="header">
+        <div>
+            <h1>SCT HELPCHAIN ADMIN CONSOLE</h1>
+            <p>Manage bKash, Nagad &amp; Bank payments and inspect support tickets via Express API</p>
+        </div>
+        <a class="nav-link" href="index.html">Back to Main Portal (index.html)</a>
+    </div>
+
+    <!-- Backend & Admin Key Configuration -->
+    <div class="card">
+        <h3>Connection &amp; Admin Authentication</h3>
+        <div class="grid-3">
+            <div>
+                <label>Express Backend API Base URL</label>
+                <input type="text" id="apiBaseUrl" value="http://localhost:5000/api">
+            </div>
+            <div>
+                <label>Admin API Key (x-admin-key — Session Only)</label>
+                <input type="password" id="adminKeyInput" placeholder="Enter ADMIN_API_KEY from .env">
+            </div>
+            <div style="display: flex; align-items: flex-end; gap: 8px;">
+                <button type="button" class="btn-cyan" style="width: 100%; margin-top: 8px;" onclick="loadAllData()">Refresh Payments &amp; Tickets</button>
+            </div>
+        </div>
+        <div class="status-box" id="consoleStatus">Ready. Click "Refresh Payments &amp; Tickets" to load records from the backend.</div>
+    </div>
+
+    <!-- Payments Management -->
+    <div class="card">
+        <h3>bKash, Nagad &amp; Bank Payments</h3>
+        <div class="grid-2" style="margin-bottom: 8px;">
+            <div>
+                <label>Filter by Status</label>
+                <select id="statusFilter" onchange="renderPaymentsTable()">
+                    <option value="all">All Statuses</option>
+                    <option value="pending" selected>Pending Only</option>
+                    <option value="verified">Verified Only</option>
+                    <option value="rejected">Rejected Only</option>
+                </select>
+            </div>
+            <div>
+                <label>Search by Payment ID, Channel, TrxID, or Reference</label>
+                <input type="text" id="paymentSearchInput" placeholder="e.g. PAY-, bkash, nagad, bank, or TrxID" oninput="renderPaymentsTable()">
+            </div>
+        </div>
+
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Payment ID</th>
+                        <th>Channel</th>
+                        <th>Amount</th>
+                        <th>TrxID / PaymentID</th>
+                        <th>Details</th>
+                        <th>Status</th>
+                        <th>Created</th>
+                        <th>Admin Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="paymentsTableBody">
+                    <tr><td colspan="8" style="color:var(--text-muted);">No payments loaded yet.</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Support Tickets Viewer -->
+    <div class="card">
+        <h3>Support Tickets</h3>
+        <div id="ticketsContainer">
+            <div class="status-box">No support tickets loaded yet.</div>
+        </div>
+    </div>
+
+</div>
+
+<script>
+    let allPayments = [];
+    let allTickets = [];
+
+    function getApiBase() {
+        return (document.getElementById("apiBaseUrl").value || "http://localhost:5000/api").replace(/\/+$/, "");
+    }
+
+    function setStatus(msg) {
+        document.getElementById("consoleStatus").innerText = msg;
+    }
+
+    function escapeHtml(str) {
+        return String(str ?? "")
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;")
+            .replace(/"/g, "&quot;");
+    }
+
+    async function loadAllData() {
+        const base = getApiBase();
+        setStatus("Loading payments and support tickets from " + base + "...");
+        try {
+            const [payRes, tktRes] = await Promise.all([
+                fetch(base + "/payments"),
+                fetch(base + "/tickets")
+            ]);
+            if (!payRes.ok || !tktRes.ok) {
+                throw new Error("HTTP error (" + payRes.status + " / " + tktRes.status + ")");
+            }
+            const payData = await payRes.json();
+            const tktData = await tktRes.json();
+
+            allPayments = Array.isArray(payData.payments) ? payData.payments : [];
+            allTickets = Array.isArray(tktData.tickets) ? tktData.tickets : [];
+
+            renderPaymentsTable();
+            renderTicketsList();
+            setStatus("Loaded " + allPayments.length + " payment(s) and " + allTickets.length + " support ticket(s).");
+        } catch (err) {
+            setStatus("Failed to load data from backend: " + err.message);
+        }
+    }
+
+    function renderPaymentsTable() {
+        const tbody = document.getElementById("paymentsTableBody");
+        const statusFilter = document.getElementById("statusFilter").value;
+        const query = document.getElementById("paymentSearchInput").value.trim().toLowerCase();
+
+        const filtered = allPayments.filter(p => {
+            const st = String(p.status || "pending").toLowerCase();
+            if (statusFilter !== "all" && st !== statusFilter) return false;
+            if (!query) return true;
+            const hay = [
+                p.id, p.channel, p.trxId, p.paymentID, p.senderRef, p.accountDetails, p.amount
+            ].filter(Boolean).join(" ").toLowerCase();
+            return hay.includes(query);
+        });
+
+        if (!filtered.length) {
+            tbody.innerHTML = '<tr><td colspan="8" style="color:var(--text-muted);">No matching payment records.</td></tr>';
+            return;
+        }
+
+        tbody.innerHTML = filtered.map(p => {
+            const id = escapeHtml(p.id);
+            const channel = escapeHtml(String(p.channel || "").toUpperCase());
+            const amount = escapeHtml((p.amount ?? 0) + " " + (p.currency || "BDT"));
+            const refs = [
+                p.trxId ? "TrxID: " + escapeHtml(p.trxId) : "",
+                p.paymentID ? "PayID: " + escapeHtml(p.paymentID) : ""
+            ].filter(Boolean).join("<br>") || "-";
+            const details = escapeHtml(p.accountDetails || p.senderRef || "-");
+            const st = String(p.status || "pending").toLowerCase();
+            const pillClass = st === "verified" ? "pill-verified" : (st === "rejected" ? "pill-rejected" : "pill-pending");
+            const created = p.createdAt ? escapeHtml(new Date(p.createdAt).toLocaleString()) : "-";
+
+            return (
+                "<tr>" +
+                "<td class='mono'><strong>" + id + "</strong></td>" +
+                "<td><strong>" + channel + "</strong></td>" +
+                "<td>" + amount + "</td>" +
+                "<td class='mono'>" + refs + "</td>" +
+                "<td>" + details + "</td>" +
+                "<td><span class='pill " + pillClass + "'>" + escapeHtml(st) + "</span></td>" +
+                "<td style='color:var(--text-muted); font-size:0.8rem;'>" + created + "</td>" +
+                "<td><div class='action-row'>" +
+                    "<button type='button' class='btn-green' onclick=\"setPaymentStatus('" + id + "', 'verified')\">Verify</button>" +
+                    "<button type='button' class='btn-red' onclick=\"setPaymentStatus('" + id + "', 'rejected')\">Reject</button>" +
+                    "<button type='button' class='btn-gold' onclick=\"setPaymentStatus('" + id + "', 'pending')\">Pending</button>" +
+                "</div></td>" +
+                "</tr>"
+            );
+        }).join("");
+    }
+
+    async function setPaymentStatus(paymentId, nextStatus) {
+        const adminKey = document.getElementById("adminKeyInput").value.trim();
+        if (!adminKey) {
+            setStatus("Please enter your Admin API Key (x-admin-key) before changing payment status.");
+            return;
+        }
+
+        setStatus("Updating " + paymentId + " to '" + nextStatus + "'...");
+        try {
+            const res = await fetch(getApiBase() + "/payments/" + encodeURIComponent(paymentId) + "/status", {
+                method: "PATCH",
+                headers: {
+                    "Content-Type": "application/json",
+                    "x-admin-key": adminKey
+                },
+                body: JSON.stringify({ status: nextStatus })
+            });
+            const data = await res.json();
+            if (!res.ok || !data.success) {
+                setStatus("Update failed for " + paymentId + ": " + (data.error || res.statusText));
+                return;
+            }
+            setStatus("Updated " + paymentId + " status to '" + data.payment.status + "'.");
+            await loadAllData();
+        } catch (err) {
+            setStatus("Error updating payment status: " + err.message);
+        }
+    }
+
+    function renderTicketsList() {
+        const container = document.getElementById("ticketsContainer");
+        if (!allTickets.length) {
+            container.innerHTML = '<div class="status-box">No support tickets found on the backend.</div>';
+            return;
+        }
+
+        container.innerHTML = allTickets.map(t => {
+            const created = t.createdAt ? new Date(t.createdAt).toLocaleString() : "";
+            return (
+                "<div class='ticket-item'>" +
+                "<div style='display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px;'>" +
+                    "<div><strong class='mono'>" + escapeHtml(t.id) + "</strong> · <strong>" + escapeHtml(t.name || "Member") + "</strong> · <span style='color:var(--gold);'>" + escapeHtml(t.category || "General") + "</span></div>" +
+                    "<span class='pill pill-open'>" + escapeHtml(t.status || "open") + "</span>" +
+                "</div>" +
+                "<div style='margin-top:8px;'>" + escapeHtml(t.message || "") + "</div>" +
+                "<div style='color:var(--text-muted); font-size:0.75rem; margin-top:6px;'>" + escapeHtml(created) + "</div>" +
+                "</div>"
+            );
+        }).join("");
+    }
+
+    window.addEventListener("DOMContentLoaded", loadAllData);
+</script>
+</body>
+</html>
