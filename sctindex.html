@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Cyber Dash - Golden Cyan Arcade</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    body {
+      background: radial-gradient(circle at top, #0a192f 0%, #020617 100%);
+      color: #f8fafc;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      overflow: hidden;
+      touch-action: manipulation;
+    }
+
+    .game-wrapper {
+      width: 100%;
+      max-width: 820px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .header {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 16px;
+      background: rgba(15, 23, 42, 0.8);
+      border: 1px solid rgba(34, 211, 238, 0.35);
+      border-radius: 12px;
+      box-shadow: 0 0 20px rgba(34, 211, 238, 0.15);
+    }
+
+    .title {
+      font-size: 1.2rem;
+      font-weight: 800;
+      letter-spacing: 1px;
+      background: linear-gradient(90deg, #fbbf24, #22d3ee);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .scoreboard {
+      display: flex;
+      gap: 16px;
+      font-size: 0.95rem;
+      font-weight: 700;
+    }
+
+    .score-box span {
+      color: #22d3ee;
+    }
+
+    .high-box span {
+      color: #fbbf24;
+    }
+
+    .canvas-container {
+      position: relative;
+      width: 100%;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 2px solid rgba(251, 191, 36, 0.5);
+      box-shadow: 0 0 30px rgba(34, 211, 238, 0.2), inset 0 0 20px rgba(251, 191, 36, 0.1);
+      background: #030712;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    .overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.82);
+      backdrop-filter: blur(4px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 20px;
+      gap: 14px;
+    }
+
+    .overlay h2 {
+      font-size: 1.8rem;
+      color: #fbbf24;
+      text-shadow: 0 0 15px rgba(251, 191, 36, 0.6);
+    }
+
+    .overlay p {
+      color: #cbd5e1;
+      font-size: 0.95rem;
+      max-width: 420px;
+      line-height: 1.5;
+    }
+
+    .btn {
+      padding: 12px 28px;
+      font-size: 1rem;
+      font-weight: 700;
+      color: #020617;
+      background: linear-gradient(90deg, #fbbf24, #22d3ee);
+      border: none;
+      border-radius: 999px;
+      cursor: pointer;
+      box-shadow: 0 0 20px rgba(34, 211, 238, 0.45);
+      transition: transform 0.15s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.95);
+    }
+
+    .controls-hint {
+      font-size: 0.85rem;
+      color: #94a3b8;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <div class="game-wrapper">
+    <div class="header">
+      <div class="title">CYBER DASH</div>
+      <div class="scoreboard">
+        <div class="score-box">SCORE: <span id="score">0</span></div>
+        <div class="high-box">BEST: <span id="highScore">0</span></div>
+      </div>
+    </div>
+
+    <div class="canvas-container" id="gameArea">
+      <canvas id="gameCanvas" width="800" height="360"></canvas>
+      <div class="overlay" id="overlay">
+        <h2 id="overlayTitle">CYBER DASH</h2>
+        <p id="overlayText">Tap the screen or press SPACE to jump over laser blocks and collect golden energy orbs. Double jump is enabled!</p>
+        <button class="btn" id="startBtn">START GAME</button>
+      </div>
+    </div>
+
+    <div class="controls-hint">Tap anywhere on the game screen (or press Space / Up Arrow) to Jump & Double Jump</div>
+  </div>
+
+  <script>
+    const canvas = document.getElementById('gameCanvas');
+    const ctx = canvas.getContext('2d');
+    const scoreEl = document.getElementById('score');
+    const highScoreEl = document.getElementById('highScore');
+    const overlay = document.getElementById('overlay');
+    const overlayTitle = document.getElementById('overlayTitle');
+    const overlayText = document.getElementById('overlayText');
+    const startBtn = document.getElementById('startBtn');
+    const gameArea = document.getElementById('gameArea');
+
+    let highScore = Number(localStorage.getItem('cyberDashBest') || 0);
+    highScoreEl.textContent = highScore;
+
+    let audioCtx = null;
+    function playTone(freq, type, duration) {
+      try {
+        if (!audioCtx) {
+          audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+        gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + duration);
+      } catch (e) {}
+    }
+
+    const groundY = 300;
+    let gameRunning = false;
+    let score = 0;
+    let speed = 6;
+    let frame = 0;
+
+    const player = {
+      x: 90,
+      y: groundY - 40,
+      width: 36,
+      height: 40,
+      vy: 0,
+      gravity: 0.72,
+      jumpPower: -13.2,
+      jumps: 0,
+      maxJumps: 2
+    };
+
+    let obstacles = [];
+    let orbs = [];
+    let particles = [];
+    let stars = Array.from({ length: 45 }, () => ({
+      x: Math.random() * canvas.width,
+      y: Math.random() * (groundY - 30),
+      size: Math.random() * 2 + 1,
+      speed: Math.random() * 1.2 + 0.3
+    }));
+
+    function resetGame() {
+      score = 0;
+      speed = 6;
+      frame = 0;
+      obstacles = [];
+      orbs = [];
+      particles = [];
+      player.y = groundY - player.height;
+      player.vy = 0;
+      player.jumps = 0;
+      scoreEl.textContent = '0';
+      gameRunning = true;
+      overlay.style.display = 'none';
+      playTone(440, 'triangle', 0.15);
+      requestAnimationFrame(gameLoop);
+    }
+
+    function jump() {
+      if (!gameRunning) return;
+      if (player.jumps < player.maxJumps) {
+        player.vy = player.jumpPower;
+        player.jumps++;
+        playTone(player.jumps === 1 ? 520 : 720, 'sine', 0.12);
+        spawnParticles(player.x + player.width / 2, player.y + player.height, '#22d3ee', 8);
+      }
+    }
+
+    function spawnParticles(x, y, color, count) {
+      for (let i = 0; i < count; i++) {
+        particles.push({
+          x,
+          y,
+          vx: (Math.random() - 0.5) * 6,
+          vy: (Math.random() - 0.5) * 6,
+          life: 24,
+          color
+        });
+      }
+    }
+
+    function spawnObstacle() {
+      const tall = Math.random() > 0.55;
+      const height = tall ? 56 : 36;
+      const width = tall ? 26 : 34;
+      obstacles.push({
+        x: canvas.width + 20,
+        y: groundY - height,
+        width,
+        height
+      });
+
+      if (Math.random() > 0.4) {
+        orbs.push({
+          x: canvas.width + 130,
+          y: groundY - (Math.random() > 0.5 ? 110 : 65),
+          radius: 10
+        });
+      }
+    }
+
+    function endGame() {
+      gameRunning = false;
+      playTone(160, 'sawtooth', 0.35);
+      if (score > highScore) {
+        highScore = score;
+        localStorage.setItem('cyberDashBest', highScore);
+        highScoreEl.textContent = highScore;
+      }
+      overlayTitle.textContent = 'GAME OVER';
+      overlayText.textContent = `Your Score: ${score} | Best Score: ${highScore}`;
+      startBtn.textContent = 'PLAY AGAIN';
+      overlay.style.display = 'flex';
+    }
+
+    function update() {
+      frame++;
+      speed += 0.0018;
+
+      if (frame % 10 === 0) {
+        score++;
+        scoreEl.textContent = score;
+      }
+
+      const spawnInterval = Math.max(58, Math.floor(105 - speed * 3));
+      if (frame % spawnInterval === 0) {
+        spawnObstacle();
+      }
+
+      player.vy += player.gravity;
+      player.y += player.vy;
+      if (player.y >= groundY - player.height) {
+        player.y = groundY - player.height;
+        player.vy = 0;
+        player.jumps = 0;
+      }
+
+      stars.forEach(s => {
+        s.x -= s.speed;
+        if (s.x < 0) s.x = canvas.width;
+      });
+
+      for (let i = obstacles.length - 1; i >= 0; i--) {
+        const obs = obstacles[i];
+        obs.x -= speed;
+
+        if (
+          player.x + 6 < obs.x + obs.width &&
+          player.x + player.width - 6 > obs.x &&
+          player.y + 6 < obs.y + obs.height &&
+          player.y + player.height - 4 > obs.y
+        ) {
+          spawnParticles(player.x + 18, player.y + 20, '#fbbf24', 18);
+          endGame();
+          return;
+        }
+
+        if (obs.x + obs.width < 0) {
+          obstacles.splice(i, 1);
+        }
+      }
+
+      for (let i = orbs.length - 1; i >= 0; i--) {
+        const orb = orbs[i];
+        orb.x -= speed;
+
+        const dx = (player.x + player.width / 2) - orb.x;
+        const dy = (player.y + player.height / 2) - orb.y;
+        const dist = Math.hypot(dx, dy);
+
+        if (dist < orb.radius + 20) {
+          score += 15;
+          scoreEl.textContent = score;
+          playTone(880, 'sine', 0.14);
+          spawnParticles(orb.x, orb.y, '#fbbf24', 12);
+          orbs.splice(i, 1);
+          continue;
+        }
+
+        if (orb.x + orb.radius < 0) {
+          orbs.splice(i, 1);
+        }
+      }
+
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        p.life--;
+        if (p.life <= 0) particles.splice(i, 1);
+      }
+    }
+
+    function draw() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      // Background stars
+      ctx.fillStyle = '#38bdf8';
+      stars.forEach(s => {
+        ctx.globalAlpha = 0.6;
+        ctx.fillRect(s.x, s.y, s.size, s.size);
+      });
+      ctx.globalAlpha = 1;
+
+      // Ground neon line
+      ctx.strokeStyle = '#22d3ee';
+      ctx.lineWidth = 3;
+      ctx.shadowColor = '#22d3ee';
+      ctx.shadowBlur = 12;
+      ctx.beginPath();
+      ctx.moveTo(0, groundY);
+      ctx.lineTo(canvas.width, groundY);
+      ctx.stroke();
+      ctx.shadowBlur = 0;
+
+      // Player
+      ctx.fillStyle = '#22d3ee';
+      ctx.shadowColor = '#22d3ee';
+      ctx.shadowBlur = 15;
+      ctx.fillRect(player.x, player.y, player.width, player.height);
+
+      // Player visor
+      ctx.fillStyle = '#fbbf24';
+      ctx.fillRect(player.x + 18, player.y + 8, 14, 8);
+      ctx.shadowBlur = 0;
+
+      // Obstacles
+      obstacles.forEach(obs => {
+        ctx.fillStyle = '#f43f5e';
+        ctx.shadowColor = '#f43f5e';
+        ctx.shadowBlur = 12;
+        ctx.fillRect(obs.x, obs.y, obs.width, obs.height);
+        ctx.shadowBlur = 0;
+      });
+
+      // Golden Energy Orbs
+      orbs.forEach(orb => {
+        ctx.beginPath();
+        ctx.arc(orb.x, orb.y, orb.radius, 0, Math.PI * 2);
+        ctx.fillStyle = '#fbbf24';
+        ctx.shadowColor = '#fbbf24';
+        ctx.shadowBlur = 14;
+        ctx.fill();
+        ctx.shadowBlur = 0;
+      });
+
+      // Particles
+      particles.forEach(p => {
+        ctx.fillStyle = p.color;
+        ctx.globalAlpha = p.life / 24;
+        ctx.fillRect(p.x, p.y, 4, 4);
+      });
+      ctx.globalAlpha = 1;
+    }
+
+    function gameLoop() {
+      if (!gameRunning) return;
+      update();
+      draw();
+      requestAnimationFrame(gameLoop);
+    }
+
+    startBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      resetGame();
+    });
+
+    gameArea.addEventListener('pointerdown', (e) => {
+      if (e.target !== startBtn) {
+        jump();
+      }
+    });
+
+    window.addEventListener('keydown', (e) => {
+      if (e.code === 'Space' || e.code === 'ArrowUp') {
+        e.preventDefault();
+        if (!gameRunning && overlay.style.display !== 'none') {
+          resetGame();
+        } else {
+          jump();
+        }
+      }
+    });
+
+    draw();
+  </script>
+</body>
+</html>
