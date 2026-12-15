@@ -1,6 +1,1732 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="google-site-verification" content="9a7fbe804fa58963" />
+  <title>SCT HelpChain Live Wallet, Gateway & Arcade</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-dark: #030712;
+      --panel: rgba(15, 23, 42, 0.94);
+      --gold: #fbbf24;
+      --cyan: #22d3ee;
+      --green: #10b981;
+      --rose: #f43f5e;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --border: rgba(34, 211, 238, 0.25);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background: radial-gradient(circle at 50% 0%, #0d1b36 0%, var(--bg-dark) 75%);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.5;
+    }
+
+    h1, h2, h3 {
+      font-family: 'Space Grotesk', sans-serif;
+      letter-spacing: -0.02em;
+    }
+
+    .container {
+      max-width: 1140px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+
+    header {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 18px;
+      box-shadow: 0 0 28px rgba(34, 211, 238, 0.14);
+    }
+
+    .brand h1 {
+      font-size: 1.32rem;
+      background: linear-gradient(90deg, var(--gold), var(--cyan));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .brand p {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .nav-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .tab-bar {
+      display: flex;
+      background: #020617;
+      padding: 4px;
+      border-radius: 10px;
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      gap: 4px;
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      padding: 8px 14px;
+      border-radius: 7px;
+      font-weight: 700;
+      font-size: 0.84rem;
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      background: linear-gradient(90deg, var(--gold), var(--cyan));
+      color: #020617;
+    }
+
+    .btn-gold {
+      background: linear-gradient(90deg, var(--gold), #f59e0b);
+      color: #020617;
+      border: none;
+      padding: 10px 18px;
+      border-radius: 10px;
+      font-weight: 800;
+      font-size: 0.86rem;
+      cursor: pointer;
+      box-shadow: 0 0 16px rgba(251, 191, 36, 0.28);
+    }
+
+    .btn-gold:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .btn-cyan {
+      background: rgba(34, 211, 238, 0.14);
+      color: var(--cyan);
+      border: 1px solid rgba(34, 211, 238, 0.45);
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 0.82rem;
+      cursor: pointer;
+    }
+
+    .btn-rose {
+      background: rgba(244, 63, 94, 0.14);
+      color: #fda4af;
+      border: 1px solid rgba(244, 63, 94, 0.45);
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 0.82rem;
+      cursor: pointer;
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      margin-bottom: 18px;
+      backdrop-filter: blur(12px);
+    }
+
+    .view-section {
+      display: none;
+    }
+
+    .view-section.active {
+      display: block;
+    }
+
+    .balance-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+      gap: 12px;
+      margin-top: 14px;
+    }
+
+    .bal-box {
+      background: #020617;
+      border: 1px solid rgba(34, 211, 238, 0.25);
+      border-radius: 12px;
+      padding: 14px;
+    }
+
+    .bal-box span {
+      font-size: 0.76rem;
+      color: var(--muted);
+      display: block;
+    }
+
+    .bal-box strong {
+      font-size: 1.2rem;
+      color: var(--gold);
+      display: block;
+      margin-top: 4px;
+    }
+
+    .bal-box small {
+      font-size: 0.75rem;
+      color: var(--cyan);
+    }
+
+    .action-tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 16px;
+      margin-bottom: 14px;
+    }
+
+    .sub-pill {
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: 1px solid rgba(34, 211, 238, 0.35);
+      background: #020617;
+      color: var(--text);
+      font-weight: 700;
+      font-size: 0.8rem;
+      cursor: pointer;
+    }
+
+    .sub-pill.active {
+      border-color: var(--gold);
+      background: rgba(251, 191, 36, 0.16);
+      color: var(--gold);
+    }
+
+    .action-panel {
+      display: none;
+      background: #020617;
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+
+    .action-panel.active {
+      display: block;
+    }
+
+    .form-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .form-input {
+      flex: 1;
+      min-width: 165px;
+      background: #0f172a;
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      border-radius: 8px;
+      padding: 9px 12px;
+      color: #fff;
+      font-size: 0.85rem;
+      user-select: text;
+      -webkit-user-select: text;
+    }
+
+    .virtual-card {
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 55%, #0c4a6e 100%);
+      border: 1px solid rgba(251, 191, 36, 0.5);
+      border-radius: 14px;
+      padding: 18px;
+      max-width: 380px;
+      box-shadow: 0 12px 24px rgba(0, 0, 0, 0.45);
+      margin-bottom: 12px;
+    }
+
+    .virtual-card .card-top {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.78rem;
+      color: var(--gold);
+      font-weight: 800;
+      margin-bottom: 18px;
+    }
+
+    .virtual-card .card-num {
+      font-family: monospace;
+      font-size: 1.08rem;
+      letter-spacing: 0.12em;
+      color: #f8fafc;
+      margin-bottom: 14px;
+    }
+
+    .virtual-card .card-bot {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.78rem;
+      color: var(--cyan);
+    }
+
+    .code-strip {
+      background: #0f172a;
+      border: 1px dashed rgba(34, 211, 238, 0.5);
+      border-radius: 8px;
+      padding: 9px 12px;
+      font-family: monospace;
+      font-size: 0.82rem;
+      color: var(--cyan);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-top: 8px;
+      word-break: break-all;
+    }
+
+    .history-list {
+      list-style: none;
+      margin-top: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .history-item {
+      background: #020617;
+      border: 1px solid rgba(34, 211, 238, 0.2);
+      border-radius: 10px;
+      padding: 10px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.82rem;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    /* Arcade styles */
+    .game-selector {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .game-pills {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .game-pill {
+      padding: 8px 13px;
+      border-radius: 999px;
+      border: 1px solid rgba(34, 211, 238, 0.35);
+      background: #020617;
+      color: var(--text);
+      font-weight: 700;
+      font-size: 0.78rem;
+      cursor: pointer;
+    }
+
+    .game-pill.active {
+      border-color: var(--gold);
+      background: rgba(251, 191, 36, 0.16);
+      color: var(--gold);
+    }
+
+    .hud-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      font-size: 0.88rem;
+      font-weight: 800;
+    }
+
+    .game-stage {
+      position: relative;
+      width: 100%;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 2px solid rgba(251, 191, 36, 0.55);
+      background: #020617;
+      touch-action: none;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    .overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.86);
+      backdrop-filter: blur(4px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 20px;
+      gap: 12px;
+    }
+
+    .overlay h2 {
+      font-size: 1.7rem;
+      color: var(--gold);
+    }
+
+    .overlay p {
+      color: #cbd5e1;
+      font-size: 0.9rem;
+      max-width: 540px;
+    }
+
+    .mobile-pad {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .pad-btn {
+      flex: 1;
+      padding: 12px;
+      border-radius: 10px;
+      border: 1px solid rgba(34, 211, 238, 0.4);
+      background: #0f172a;
+      color: var(--cyan);
+      font-weight: 800;
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+
+    .dpad-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .dpad-row {
+      display: flex;
+      gap: 10px;
+    }
+
+    .ref-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+    }
+
+    @media (max-width: 720px) {
+      .ref-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .daily-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <h1>SCT HELPCHAIN LIVE WALLET & GATEWAY</h1>
+        <p>Live Balance • bKash / Nagad / Bank / USDT • Send / Receive / Card • Arcade</p>
+      </div>
+      <div class="nav-group">
+        <div class="tab-bar">
+          <button class="tab-btn active" data-view="walletView">Live Wallet & Gateway</button>
+          <button class="tab-btn" data-view="arcadeView">6 Arcade Games</button>
+        </div>
+        <button class="btn-gold" id="walletBtn">Connect MetaMask</button>
+      </div>
+    </header>
+
+    <!-- LIVE WALLET & PAYMENT GATEWAY VIEW -->
+    <section class="view-section active" id="walletView">
+      <div class="card">
+        <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;">
+          <div>
+            <h2 style="color: var(--gold); font-size: 1.25rem;">Live Wallet Balance Overview</h2>
+            <p id="walletConnLabel" style="font-size: 0.82rem; color: var(--muted);">
+              Wallet: Disconnected • Rate: 1 USDT ≈ <span id="rateDisplay">122.00</span> BDT
+            </p>
+          </div>
+          <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+            <input
+              type="text"
+              id="apiEndpointInput"
+              placeholder="Optional Render API URL (https://...)"
+              class="form-input"
+              style="min-width: 240px;"
+            />
+            <button class="btn-cyan" id="syncBackendBtn" type="button">Sync Backend</button>
+          </div>
+        </div>
+
+        <div class="balance-grid">
+          <div class="bal-box">
+            <span>TOTAL BDT WALLET</span>
+            <strong id="balBdtEl">৳ 5,000.00</strong>
+            <small id="balBdtSub">Available + Pending Lock</small>
+          </div>
+          <div class="bal-box">
+            <span>CRYPTO USDT (BEP20 / TRC20)</span>
+            <strong id="balUsdtEl">100.00 USDT</strong>
+            <small id="balUsdtEq">≈ ৳ 12,200.00 BDT</small>
+          </div>
+          <div class="bal-box">
+            <span>BKASH / NAGAD / BANK POOL</span>
+            <strong id="balMfsEl">৳ 5,000.00</strong>
+            <small>Local Instant Settlement</small>
+          </div>
+          <div class="bal-box">
+            <span>PENDING QUEUE</span>
+            <strong id="pendingCountEl" style="color: var(--cyan);">0</strong>
+            <small id="pendingSumEl">0 BDT awaiting approval</small>
+          </div>
+        </div>
+
+        <!-- Send / Receive / Deposit / Card Sub-Tabs -->
+        <div class="action-tabs">
+          <button class="sub-pill active" data-panel="panelDeposit">Deposit (bKash / Nagad / Bank / USDT)</button>
+          <button class="sub-pill" data-panel="panelSend">Send Money / USDT</button>
+          <button class="sub-pill" data-panel="panelReceive">Receive Address & QR Info</button>
+          <button class="sub-pill" data-panel="panelCard">Virtual / Checkout Card</button>
+        </div>
+
+        <!-- 1. Deposit Panel (bKash / Nagad / Bank / USDT) -->
+        <div class="action-panel active" id="panelDeposit">
+          <h3 style="color: var(--gold); font-size: 1rem;">Deposit via bKash, Nagad, Bank, or USDT</h3>
+          <p style="font-size: 0.8rem; color: var(--muted); margin-top: 2px;">
+            Submit transaction details. Requests enter <strong>Pending</strong> until approved (or auto-credited when approved).
+          </p>
+          <div class="form-row">
+            <select id="depMethod" class="form-input" style="max-width: 190px;">
+              <option value="bKash">bKash</option>
+              <option value="Nagad">Nagad</option>
+              <option value="Bank">Bank Transfer</option>
+              <option value="USDT">USDT (Crypto)</option>
+            </select>
+            <input type="text" id="depSender" placeholder="Sender Number / Bank A/C / Wallet" class="form-input" />
+            <input type="text" id="depTxId" placeholder="Transaction ID / TxHash" class="form-input" />
+            <input type="number" id="depAmount" placeholder="Amount (BDT or USDT)" min="1" step="any" class="form-input" style="max-width: 170px;" />
+            <button class="btn-gold" id="submitDepositBtn" type="button">Submit (Pending)</button>
+          </div>
+        </div>
+
+        <!-- 2. Send Panel -->
+        <div class="action-panel" id="panelSend">
+          <h3 style="color: var(--gold); font-size: 1rem;">Send Funds (bKash / Nagad / Bank / USDT)</h3>
+          <p style="font-size: 0.8rem; color: var(--muted); margin-top: 2px;">
+            Deducts from your live available balance and creates a live transfer record.
+          </p>
+          <div class="form-row">
+            <select id="sendAsset" class="form-input" style="max-width: 190px;">
+              <option value="BDT">BDT (bKash / Nagad / Bank)</option>
+              <option value="USDT">USDT (Crypto)</option>
+            </select>
+            <input type="text" id="sendChannel" placeholder="Channel (e.g. bKash Personal / Bank / TRC20)" class="form-input" />
+            <input type="text" id="sendRecipient" placeholder="Recipient Number / Account / 0x Address" class="form-input" />
+            <input type="number" id="sendAmount" placeholder="Amount" min="0.01" step="any" class="form-input" style="max-width: 150px;" />
+            <button class="btn-gold" id="submitSendBtn" type="button">Send Now</button>
+          </div>
+        </div>
+
+        <!-- 3. Receive Panel -->
+        <div class="action-panel" id="panelReceive">
+          <h3 style="color: var(--gold); font-size: 1rem;">Receive Funds (bKash / Nagad / Bank / USDT)</h3>
+          <p style="font-size: 0.8rem; color: var(--muted); margin-top: 2px;">
+            Share receiving details or log an incoming payment receipt into your live ledger.
+          </p>
+          <div class="code-strip">
+            <span>USDT Receive Address (EVM / BEP20): <strong id="usdtRecvAddr">0x71C7656EC7ab88b098defB751B7401B5f6d8976F</strong></span>
+            <button class="btn-cyan" id="copyUsdtAddrBtn" type="button">Copy</button>
+          </div>
+          <div class="code-strip">
+            <span>BDT Merchant / Agent Ref: <strong>SCT-HELPCHAIN-BDT</strong> (bKash / Nagad / Bank)</span>
+            <button class="btn-cyan" id="copyBdtRefBtn" type="button">Copy</button>
+          </div>
+          <div class="form-row">
+            <select id="recvAsset" class="form-input" style="max-width: 150px;">
+              <option value="BDT">BDT</option>
+              <option value="USDT">USDT</option>
+            </select>
+            <input type="text" id="recvFrom" placeholder="Payer / Sender Name or Reference" class="form-input" />
+            <input type="number" id="recvAmount" placeholder="Received Amount" min="0.01" step="any" class="form-input" style="max-width: 160px;" />
+            <button class="btn-cyan" id="creditReceiveBtn" type="button">Credit Incoming</button>
+          </div>
+        </div>
+
+        <!-- 4. Card Panel -->
+        <div class="action-panel" id="panelCard">
+          <h3 style="color: var(--gold); font-size: 1rem;">SCT Sovereign Card & Card Top-Up / Charge</h3>
+          <div class="virtual-card">
+            <div class="card-top">
+              <span>SCT HELPCHAIN CARD</span>
+              <span id="cardStatusBadge">ACTIVE</span>
+            </div>
+            <div class="card-num" id="cardNumberPreview">4532 •••• •••• 8824</div>
+            <div class="card-bot">
+              <span id="cardHolderPreview">MEMBER: HABIBUR RAHMAN</span>
+              <span>EXP 12/29 • CVV •••</span>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <input type="text" id="cardHolderInput" placeholder="Cardholder Name" class="form-input" />
+            <input type="text" id="cardPanInput" placeholder="Card Number (16 digits)" maxlength="19" class="form-input" />
+            <input type="text" id="cardExpInput" placeholder="MM/YY" maxlength="5" class="form-input" style="max-width: 110px;" />
+            <input type="text" id="cardCvvInput" placeholder="CVV" maxlength="4" class="form-input" style="max-width: 100px;" />
+            <input type="number" id="cardAmountInput" placeholder="Amount (BDT)" min="1" step="any" class="form-input" style="max-width: 150px;" />
+            <button class="btn-gold" id="processCardBtn" type="button">Process Card</button>
+          </div>
+        </div>
+
+        <div id="gatewayFeedback" style="font-size: 0.84rem; color: var(--cyan); min-height: 20px; margin-top: 6px;"></div>
+      </div>
+
+      <!-- Pending & Live Transaction Ledger -->
+      <div class="card">
+        <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;">
+          <div>
+            <h3 style="color: var(--gold); font-size: 1.05rem;">Live Transactions & Pending Approval Queue</h3>
+            <p style="font-size: 0.82rem; color: var(--muted);">
+              Approve <strong>Pending</strong> deposits to credit balance automatically, or filter/export logs.
+            </p>
+          </div>
+          <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+            <button class="btn-cyan" id="filterAllBtn" type="button">All</button>
+            <button class="btn-cyan" id="filterPendingBtn" type="button">Pending Only</button>
+            <button class="btn-cyan" id="exportLedgerBtn" type="button">Export JSON</button>
+            <button class="btn-rose" id="resetDemoWalletBtn" type="button">Reset Ledger</button>
+          </div>
+        </div>
+
+        <ul class="history-list" id="ledgerList">
+          <li class="history-item" style="color: var(--muted);">No transactions yet.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 6 ARCADE GAMES VIEW -->
+    <section class="view-section" id="arcadeView">
+      <div class="card">
+        <div class="game-selector">
+          <div class="game-pills">
+            <button class="game-pill active" id="selectDashBtn">1. Cyber Dash Pro</button>
+            <button class="game-pill" id="selectAstroBtn">2. Astro Gold Defender</button>
+            <button class="game-pill" id="selectSnakeBtn">3. Golden Snake Surge</button>
+            <button class="game-pill" id="selectBrickBtn">4. Golden Brick Breaker</button>
+            <button class="game-pill" id="selectFlierBtn">5. Sky Sovereign Flier</button>
+            <button class="game-pill" id="selectTargetBtn">6. Neon Target Blaster</button>
+          </div>
+          <div class="hud-strip">
+            <span>SCORE: <strong id="scoreDisplay" style="color: var(--cyan);">0</strong></span>
+            <span>BONUS: <strong id="bonusDisplay" style="color: var(--green);">0</strong></span>
+            <span id="shieldWrap" style="display: none;">SHIELD: <strong id="shieldDisplay" style="color: var(--cyan);">OFF</strong></span>
+            <span id="timerWrap" style="display: none;">TIME: <strong id="timerDisplay" style="color: var(--rose);">25s</strong></span>
+            <span>BEST: <strong id="bestDisplay" style="color: var(--gold);">0</strong></span>
+            <button class="btn-cyan" id="soundToggleBtn" type="button">Sound: ON</button>
+            <button class="btn-cyan" id="fullscreenBtn" type="button">Fullscreen</button>
+          </div>
+        </div>
+
+        <div class="game-stage" id="gameStage">
+          <canvas id="arcadeCanvas" width="840" height="350"></canvas>
+          <div class="overlay" id="gameOverlay">
+            <h2 id="overlayTitle">CYBER DASH PRO</h2>
+            <p id="overlayDesc">Tap screen or press SPACE to jump & double jump over red laser blocks and collect golden orbs!</p>
+            <button class="btn-gold" id="playBtn">START GAME</button>
+          </div>
+        </div>
+
+        <div class="mobile-pad" id="astroControls" style="display: none;">
+          <button class="pad-btn" id="leftBtn">LEFT</button>
+          <button class="pad-btn" id="fireBtn" style="border-color: var(--gold); color: var(--gold);">FIRE LASER</button>
+          <button class="pad-btn" id="rightBtn">RIGHT</button>
+        </div>
+
+        <div class="dpad-grid" id="snakeControls" style="display: none;">
+          <div class="dpad-row"><button class="pad-btn" id="snakeUpBtn">UP</button></div>
+          <div class="dpad-row">
+            <button class="pad-btn" id="snakeLeftBtn">LEFT</button>
+            <button class="pad-btn" id="snakeDownBtn">DOWN</button>
+            <button class="pad-btn" id="snakeRightBtn">RIGHT</button>
+          </div>
+        </div>
+
+        <div class="mobile-pad" id="brickControls" style="display: none;">
+          <button class="pad-btn" id="brickLeftBtn">PADDLE LEFT</button>
+          <button class="pad-btn" id="brickRightBtn">PADDLE RIGHT</button>
+        </div>
+
+        <div class="mobile-pad" id="flierControls" style="display: none;">
+          <button class="pad-btn" id="flierThrustBtn" style="border-color: var(--gold); color: var(--gold);">THRUST UP</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="daily-bar">
+          <div>
+            <h3 style="color: var(--gold); font-size: 1rem;">Daily Sovereign Check-In (+25 Bonus PTS)</h3>
+            <p id="dailyStatusText" style="font-size: 0.82rem; color: var(--muted);">
+              Claim your daily reward to boost starting scores across all 6 games.
+            </p>
+          </div>
+          <div style="display: flex; align-items: center; gap: 12px;">
+            <span style="font-size: 0.85rem; font-weight: 700; color: var(--cyan);">
+              STREAK: <strong id="streakCountEl">0</strong> DAYS
+            </span>
+            <button class="btn-gold" id="dailyClaimBtn" type="button">Claim +25 PTS</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="ref-grid">
+          <div>
+            <h3 style="color: var(--gold); font-size: 1rem; margin-bottom: 6px;">Your Player Invite Code</h3>
+            <div class="code-strip">
+              <span id="myCodeEl">SCT-1000</span>
+              <button class="btn-cyan" onclick="copyInviteCode()">Copy</button>
+            </div>
+            <div id="copyFeedback" style="font-size: 0.8rem; color: var(--green); min-height: 18px; margin-top: 4px;"></div>
+          </div>
+          <div>
+            <h3 style="color: var(--gold); font-size: 1rem; margin-bottom: 6px;">Redeem Friend's Invite Code (+50 PTS)</h3>
+            <div style="display: flex; gap: 8px;">
+              <input type="text" id="refInput" placeholder="e.g. SCT-1585" class="form-input" />
+              <button class="btn-gold" onclick="applyInviteCode()">Apply</button>
+            </div>
+            <div id="claimFeedback" style="font-size: 0.8rem; color: var(--green); min-height: 18px; margin-top: 4px;"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const KEYS = {
+      bdtBal: 'sct_live_bdt_v1',
+      usdtBal: 'sct_live_usdt_v1',
+      ledger: 'sct_live_ledger_v1',
+      apiUrl: 'sct_render_api_v1',
+      bonus: 'sct_arcade_bonus_v1',
+      bestDash: 'sct_best_dash_v1',
+      bestAstro: 'sct_best_astro_v1',
+      bestSnake: 'sct_best_snake_v1',
+      bestBrick: 'sct_best_brick_v1',
+      bestFlier: 'sct_best_flier_v1',
+      bestTarget: 'sct_best_target_v1',
+      myCode: 'sct_my_invite_code_v1',
+      claimed: 'sct_invite_claimed_v1',
+      sound: 'sct_sound_enabled_v1',
+      dailyLast: 'sct_daily_last_ts_v1',
+      dailyStreak: 'sct_daily_streak_v1'
+    };
+
+    const USDT_TO_BDT = 122.0;
+
+    let bdtBalance = parseFloat(localStorage.getItem(KEYS.bdtBal) ?? '5000');
+    if (Number.isNaN(bdtBalance)) bdtBalance = 5000;
+
+    let usdtBalance = parseFloat(localStorage.getItem(KEYS.usdtBal) ?? '100');
+    if (Number.isNaN(usdtBalance)) usdtBalance = 100;
+
+    let ledger = JSON.parse(localStorage.getItem(KEYS.ledger) || '[]') || [];
+    let ledgerFilter = 'ALL';
+    let connectedAccount = null;
+
+    let bonusPoints = parseInt(localStorage.getItem(KEYS.bonus) || '0', 10) || 0;
+    let bestDash = parseInt(localStorage.getItem(KEYS.bestDash) || '0', 10) || 0;
+    let bestAstro = parseInt(localStorage.getItem(KEYS.bestAstro) || '0', 10) || 0;
+    let bestSnake = parseInt(localStorage.getItem(KEYS.bestSnake) || '0', 10) || 0;
+    let bestBrick = parseInt(localStorage.getItem(KEYS.bestBrick) || '0', 10) || 0;
+    let bestFlier = parseInt(localStorage.getItem(KEYS.bestFlier) || '0', 10) || 0;
+    let bestTarget = parseInt(localStorage.getItem(KEYS.bestTarget) || '0', 10) || 0;
+    let soundEnabled = localStorage.getItem(KEYS.sound) !== 'false';
+
+    let activeGame = 'dash';
+    let gameRunning = false;
+    let animationFrameId = null;
+    let runScore = 0;
+    let frameCounter = 0;
+
+    const apiEndpointInput = document.getElementById('apiEndpointInput');
+    apiEndpointInput.value = localStorage.getItem(KEYS.apiUrl) || '';
+    apiEndpointInput.addEventListener('change', () => {
+      localStorage.setItem(KEYS.apiUrl, apiEndpointInput.value.trim());
+    });
+
+    function getApiBase() {
+      return (apiEndpointInput.value || '').trim().replace(/\/+$/, '');
+    }
+
+    function saveWalletState() {
+      localStorage.setItem(KEYS.bdtBal, String(bdtBalance.toFixed(2)));
+      localStorage.setItem(KEYS.usdtBal, String(usdtBalance.toFixed(4)));
+      localStorage.setItem(KEYS.ledger, JSON.stringify(ledger));
+    }
+
+    function showFeedback(msg, color = '#22d3ee') {
+      const el = document.getElementById('gatewayFeedback');
+      el.style.color = color;
+      el.textContent = msg;
+    }
+
+    function renderBalances() {
+      const pendingItems = ledger.filter((tx) => tx.status === 'Pending');
+      const pendingBdtSum = pendingItems
+        .filter((tx) => tx.asset === 'BDT')
+        .reduce((acc, tx) => acc + Number(tx.amount || 0), 0);
+
+      document.getElementById('balBdtEl').textContent = `৳ ${bdtBalance.toLocaleString('en-BD', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+      document.getElementById('balMfsEl').textContent = `৳ ${bdtBalance.toLocaleString('en-BD', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+      document.getElementById('balUsdtEl').textContent = `${usdtBalance.toFixed(2)} USDT`;
+      document.getElementById('balUsdtEq').textContent = `≈ ৳ ${(usdtBalance * USDT_TO_BDT).toLocaleString('en-BD', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} BDT`;
+      document.getElementById('pendingCountEl').textContent = String(pendingItems.length);
+      document.getElementById('pendingSumEl').textContent = `${pendingBdtSum.toLocaleString()} BDT pending`;
+    }
+
+    function renderLedger() {
+      const listEl = document.getElementById('ledgerList');
+      const rows = ledgerFilter === 'PENDING' ? ledger.filter((t) => t.status === 'Pending') : ledger;
+
+      if (!rows.length) {
+        listEl.innerHTML = `<li class="history-item" style="color: var(--muted);">No ${ledgerFilter === 'PENDING' ? 'pending ' : ''}transactions found.</li>`;
+        return;
+      }
+
+      listEl.innerHTML = rows
+        .map((tx) => {
+          const isPending = tx.status === 'Pending';
+          const statusColor =
+            tx.status === 'Approved' || tx.status === 'Completed'
+              ? '#10b981'
+              : tx.status === 'Rejected'
+              ? '#f43f5e'
+              : '#fbbf24';
+
+          const amtText =
+            tx.asset === 'USDT' ? `${Number(tx.amount).toFixed(2)} USDT` : `৳ ${Number(tx.amount).toLocaleString()}`;
+
+          return `
+            <li class="history-item">
+              <div>
+                <strong style="color: var(--cyan);">${tx.type} • ${tx.method}</strong>
+                <span style="color: var(--muted);">(${tx.id})</span>
+                <div>
+                  <strong style="color: var(--gold);">${amtText}</strong>
+                  ${tx.ref ? `• <span style="color: #cbd5e1;">Ref: ${tx.ref}</span>` : ''}
+                  • <span style="color: var(--muted);">${tx.time}</span>
+                </div>
+              </div>
+              <div style="display: flex; align-items: center; gap: 8px;">
+                <strong style="color: ${statusColor};">${tx.status}</strong>
+                ${
+                  isPending
+                    ? `<button class="btn-cyan" onclick="approveTx('${tx.id}')">Approve</button>
+                       <button class="btn-rose" onclick="rejectTx('${tx.id}')">Reject</button>`
+                    : ''
+                }
+              </div>
+            </li>
+          `;
+        })
+        .join('');
+    }
+
+    async function pushToBackend(path, payload) {
+      const base = getApiBase();
+      if (!base) return null;
+      try {
+        const res = await fetch(`${base}${path}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        if (!res.ok) return null;
+        return await res.json().catch(() => ({}));
+      } catch (_) {
+        return null;
+      }
+    }
+
+    window.approveTx = async function (id) {
+      const idx = ledger.findIndex((t) => t.id === id);
+      if (idx === -1) return;
+      const tx = ledger[idx];
+      if (tx.status !== 'Pending') return;
+
+      await pushToBackend(`/api/payments/${encodeURIComponent(id)}/approve`, { id });
+
+      tx.status = 'Approved';
+      if (tx.type === 'DEPOSIT') {
+        if (tx.asset === 'USDT') {
+          usdtBalance += Number(tx.amount || 0);
+        } else {
+          bdtBalance += Number(tx.amount || 0);
+        }
+      }
+
+      saveWalletState();
+      renderBalances();
+      renderLedger();
+      showFeedback(`Approved ${tx.id} — balance updated live.`, '#10b981');
+    };
+
+    window.rejectTx = async function (id) {
+      const idx = ledger.findIndex((t) => t.id === id);
+      if (idx === -1) return;
+      const tx = ledger[idx];
+      if (tx.status !== 'Pending') return;
+
+      await pushToBackend(`/api/payments/${encodeURIComponent(id)}/reject`, { id });
+      tx.status = 'Rejected';
+      saveWalletState();
+      renderBalances();
+      renderLedger();
+      showFeedback(`Rejected ${tx.id}.`, '#f43f5e');
+    };
+
+    // Sub-tabs (Deposit / Send / Receive / Card)
+    document.querySelectorAll('.sub-pill').forEach((pill) => {
+      pill.addEventListener('click', () => {
+        document.querySelectorAll('.sub-pill').forEach((p) => p.classList.remove('active'));
+        document.querySelectorAll('.action-panel').forEach((pan) => pan.classList.remove('active'));
+        pill.classList.add('active');
+        document.getElementById(pill.dataset.panel).classList.add('active');
+      });
+    });
+
+    // Deposit handler (bKash / Nagad / Bank / USDT -> Pending)
+    document.getElementById('submitDepositBtn').addEventListener('click', async () => {
+      const method = document.getElementById('depMethod').value;
+      const sender = document.getElementById('depSender').value.trim();
+      const txId = document.getElementById('depTxId').value.trim();
+      const amount = parseFloat(document.getElementById('depAmount').value);
+
+      if (!txId || !amount || amount <= 0) {
+        showFeedback('Please enter a valid Transaction ID / TxHash and Amount.', '#f43f5e');
+        return;
+      }
+
+      const asset = method === 'USDT' ? 'USDT' : 'BDT';
+      const entry = {
+        id: 'DEP-' + Date.now().toString().slice(-6),
+        type: 'DEPOSIT',
+        method,
+        asset,
+        amount,
+        ref: `${txId}${sender ? ` (${sender})` : ''}`,
+        status: 'Pending',
+        time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+      };
+
+      const apiResp = await pushToBackend('/api/payments', entry);
+      if (apiResp && apiResp.status) entry.status = apiResp.status;
+
+      ledger.unshift(entry);
+      saveWalletState();
+      renderBalances();
+      renderLedger();
+
+      document.getElementById('depSender').value = '';
+      document.getElementById('depTxId').value = '';
+      document.getElementById('depAmount').value = '';
+      showFeedback(`${method} deposit (${entry.id}) logged as Pending. Click Approve in ledger to credit.`, '#fbbf24');
+    });
+
+    // Send handler
+    document.getElementById('submitSendBtn').addEventListener('click', async () => {
+      const asset = document.getElementById('sendAsset').value;
+      const channel = document.getElementById('sendChannel').value.trim() || (asset === 'USDT' ? 'USDT Transfer' : 'Instant Transfer');
+      const recipient = document.getElementById('sendRecipient').value.trim();
+      const amount = parseFloat(document.getElementById('sendAmount').value);
+
+      if (!recipient || !amount || amount <= 0) {
+        showFeedback('Enter recipient details and a valid positive amount.', '#f43f5e');
+        return;
+      }
+
+      if (asset === 'USDT') {
+        if (amount > usdtBalance) {
+          showFeedback('Insufficient USDT balance.', '#f43f5e');
+          return;
+        }
+        usdtBalance -= amount;
+      } else {
+        if (amount > bdtBalance) {
+          showFeedback('Insufficient BDT balance.', '#f43f5e');
+          return;
+        }
+        bdtBalance -= amount;
+      }
+
+      const entry = {
+        id: 'SND-' + Date.now().toString().slice(-6),
+        type: 'SEND',
+        method: channel,
+        asset,
+        amount,
+        ref: `To ${recipient}`,
+        status: 'Completed',
+        time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+      };
+
+      await pushToBackend('/api/transfers', entry);
+      ledger.unshift(entry);
+      saveWalletState();
+      renderBalances();
+      renderLedger();
+
+      document.getElementById('sendRecipient').value = '';
+      document.getElementById('sendAmount').value = '';
+      showFeedback(`Sent ${asset === 'USDT' ? amount.toFixed(2) + ' USDT' : '৳ ' + amount.toLocaleString()} to ${recipient}.`, '#10b981');
+    });
+
+    // Receive handlers
+    document.getElementById('copyUsdtAddrBtn').addEventListener('click', () => {
+      const addr = document.getElementById('usdtRecvAddr').textContent;
+      navigator.clipboard?.writeText(addr);
+      showFeedback('Copied USDT receive address.', '#22d3ee');
+    });
+
+    document.getElementById('copyBdtRefBtn').addEventListener('click', () => {
+      navigator.clipboard?.writeText('SCT-HELPCHAIN-BDT');
+      showFeedback('Copied BDT receive reference.', '#22d3ee');
+    });
+
+    document.getElementById('creditReceiveBtn').addEventListener('click', async () => {
+      const asset = document.getElementById('recvAsset').value;
+      const from = document.getElementById('recvFrom').value.trim() || 'External Payer';
+      const amount = parseFloat(document.getElementById('recvAmount').value);
+
+      if (!amount || amount <= 0) {
+        showFeedback('Enter a valid received amount.', '#f43f5e');
+        return;
+      }
+
+      if (asset === 'USDT') usdtBalance += amount;
+      else bdtBalance += amount;
+
+      const entry = {
+        id: 'RCV-' + Date.now().toString().slice(-6),
+        type: 'RECEIVE',
+        method: asset === 'USDT' ? 'USDT Incoming' : 'BDT Incoming',
+        asset,
+        amount,
+        ref: `From ${from}`,
+        status: 'Completed',
+        time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+      };
+
+      await pushToBackend('/api/transfers', entry);
+      ledger.unshift(entry);
+      saveWalletState();
+      renderBalances();
+      renderLedger();
+
+      document.getElementById('recvFrom').value = '';
+      document.getElementById('recvAmount').value = '';
+      showFeedback(`Credited incoming ${asset === 'USDT' ? amount.toFixed(2) + ' USDT' : '৳ ' + amount.toLocaleString()} from ${from}.`, '#10b981');
+    });
+
+    // Card handler
+    document.getElementById('processCardBtn').addEventListener('click', async () => {
+      const holder = document.getElementById('cardHolderInput').value.trim();
+      const rawPan = document.getElementById('cardPanInput').value.replace(/\D/g, '');
+      const exp = document.getElementById('cardExpInput').value.trim();
+      const cvv = document.getElementById('cardCvvInput').value.trim();
+      const amount = parseFloat(document.getElementById('cardAmountInput').value);
+
+      if (rawPan.length < 12 || !amount || amount <= 0) {
+        showFeedback('Enter a valid card number (12+ digits) and positive BDT amount.', '#f43f5e');
+        return;
+      }
+
+      const last4 = rawPan.slice(-4);
+      if (holder) {
+        document.getElementById('cardHolderPreview').textContent = `MEMBER: ${holder.toUpperCase()}`;
+      }
+      document.getElementById('cardNumberPreview').textContent = `${rawPan.slice(0, 4)} •••• •••• ${last4}`;
+
+      bdtBalance += amount;
+      const entry = {
+        id: 'CRD-' + Date.now().toString().slice(-6),
+        type: 'CARD TOP-UP',
+        method: `Card •••• ${last4}`,
+        asset: 'BDT',
+        amount,
+        ref: `${holder || 'Cardholder'} ${exp ? '(' + exp + ')' : ''}`,
+        status: 'Completed',
+        time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+      };
+
+      await pushToBackend('/api/payments', { ...entry, cvvProvided: Boolean(cvv) });
+      ledger.unshift(entry);
+      saveWalletState();
+      renderBalances();
+      renderLedger();
+
+      document.getElementById('cardCvvInput').value = '';
+      document.getElementById('cardAmountInput').value = '';
+      showFeedback(`Card •••• ${last4} processed: +৳ ${amount.toLocaleString()} credited to live balance.`, '#10b981');
+    });
+
+    // Ledger controls
+    document.getElementById('filterAllBtn').addEventListener('click', () => {
+      ledgerFilter = 'ALL';
+      renderLedger();
+    });
+
+    document.getElementById('filterPendingBtn').addEventListener('click', () => {
+      ledgerFilter = 'PENDING';
+      renderLedger();
+    });
+
+    document.getElementById('exportLedgerBtn').addEventListener('click', () => {
+      const blob = new Blob(
+        [JSON.stringify({ exportedAt: new Date().toISOString(), bdtBalance, usdtBalance, ledger }, null, 2)],
+        { type: 'application/json' }
+      );
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'sct-wallet-ledger.json';
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    document.getElementById('resetDemoWalletBtn').addEventListener('click', () => {
+      bdtBalance = 5000;
+      usdtBalance = 100;
+      ledger = [];
+      saveWalletState();
+      renderBalances();
+      renderLedger();
+      showFeedback('Reset wallet balances to ৳ 5,000.00 and 100.00 USDT.', '#22d3ee');
+    });
+
+    document.getElementById('syncBackendBtn').addEventListener('click', async () => {
+      const base = getApiBase();
+      if (!base) {
+        showFeedback('Enter a Render API URL first to sync with a live backend.', '#fbbf24');
+        return;
+      }
+      try {
+        const res = await fetch(`${base}/api/health`);
+        if (res.ok) {
+          showFeedback(`Connected to backend: ${base}`, '#10b981');
+        } else {
+          showFeedback(`Backend responded with status ${res.status}`, '#fbbf24');
+        }
+      } catch (_) {
+        showFeedback('Could not reach Render API URL. Check CORS or server status.', '#f43f5e');
+      }
+    });
+
+    // Top navigation & MetaMask
+    document.querySelectorAll('.tab-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab-btn').forEach((b) => b.classList.remove('active'));
+        document.querySelectorAll('.view-section').forEach((v) => v.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById(btn.dataset.view).classList.add('active');
+      });
+    });
+
+    const walletBtn = document.getElementById('walletBtn');
+    walletBtn.addEventListener('click', async () => {
+      if (!window.ethereum) {
+        alert('MetaMask not detected in this browser.');
+        return;
+      }
+      try {
+        const accounts = await window.ethereum.request({ method: 'eth_requestAccounts' });
+        if (accounts && accounts[0]) {
+          connectedAccount = accounts[0];
+          const shortAddr = `${connectedAccount.slice(0, 6)}...${connectedAccount.slice(-4)}`;
+          walletBtn.textContent = shortAddr;
+          document.getElementById('usdtRecvAddr').textContent = connectedAccount;
+          document.getElementById('walletConnLabel').textContent = `Wallet: Connected (${shortAddr}) • Rate: 1 USDT ≈ ${USDT_TO_BDT.toFixed(2)} BDT`;
+        }
+      } catch (_) {}
+    });
+
+    // ---------------- 6 ARCADE GAMES ----------------
+    let audioCtx = null;
+    function playTone(freq, duration, type = 'sine', volume = 0.08) {
+      if (!soundEnabled) return;
+      try {
+        if (!audioCtx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          audioCtx = new AC();
+        }
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+        gain.gain.setValueAtTime(volume, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + duration);
+      } catch (_) {}
+    }
+
+    const canvas = document.getElementById('arcadeCanvas');
+    const ctx = canvas.getContext('2d');
+    const gameStage = document.getElementById('gameStage');
+    const overlay = document.getElementById('gameOverlay');
+    const overlayTitle = document.getElementById('overlayTitle');
+    const overlayDesc = document.getElementById('overlayDesc');
+    const playBtn = document.getElementById('playBtn');
+
+    const selectDashBtn = document.getElementById('selectDashBtn');
+    const selectAstroBtn = document.getElementById('selectAstroBtn');
+    const selectSnakeBtn = document.getElementById('selectSnakeBtn');
+    const selectBrickBtn = document.getElementById('selectBrickBtn');
+    const selectFlierBtn = document.getElementById('selectFlierBtn');
+    const selectTargetBtn = document.getElementById('selectTargetBtn');
+
+    const astroControls = document.getElementById('astroControls');
+    const snakeControls = document.getElementById('snakeControls');
+    const brickControls = document.getElementById('brickControls');
+    const flierControls = document.getElementById('flierControls');
+
+    const shieldWrap = document.getElementById('shieldWrap');
+    const shieldDisplay = document.getElementById('shieldDisplay');
+    const timerWrap = document.getElementById('timerWrap');
+    const timerDisplay = document.getElementById('timerDisplay');
+    const scoreDisplay = document.getElementById('scoreDisplay');
+    const bonusDisplay = document.getElementById('bonusDisplay');
+    const bestDisplay = document.getElementById('bestDisplay');
+    const soundToggleBtn = document.getElementById('soundToggleBtn');
+    const fullscreenBtn = document.getElementById('fullscreenBtn');
+
+    function syncSoundButton() {
+      soundToggleBtn.textContent = soundEnabled ? 'Sound: ON' : 'Sound: OFF';
+    }
+
+    soundToggleBtn.addEventListener('click', () => {
+      soundEnabled = !soundEnabled;
+      localStorage.setItem(KEYS.sound, String(soundEnabled));
+      syncSoundButton();
+    });
+
+    fullscreenBtn.addEventListener('click', async () => {
+      try {
+        if (!document.fullscreenElement) await gameStage.requestFullscreen();
+        else await document.exitFullscreen();
+      } catch (_) {}
+    });
+
+    function getCurrentBest() {
+      if (activeGame === 'dash') return bestDash;
+      if (activeGame === 'astro') return bestAstro;
+      if (activeGame === 'snake') return bestSnake;
+      if (activeGame === 'brick') return bestBrick;
+      if (activeGame === 'flier') return bestFlier;
+      return bestTarget;
+    }
+
+    function updateArcadeHud() {
+      const total = runScore + bonusPoints;
+      scoreDisplay.textContent = String(total);
+      bonusDisplay.textContent = String(bonusPoints);
+      bestDisplay.textContent = String(Math.max(getCurrentBest(), total));
+      shieldWrap.style.display = activeGame === 'astro' ? 'inline' : 'none';
+      if (activeGame === 'astro') {
+        shieldDisplay.textContent = astro.shieldTimer > 0 ? `${Math.ceil(astro.shieldTimer / 60)}s` : 'OFF';
+      }
+      timerWrap.style.display = activeGame === 'target' ? 'inline' : 'none';
+      if (activeGame === 'target') {
+        timerDisplay.textContent = `${Math.max(0, Math.ceil(targetGame.framesLeft / 60))}s`;
+      }
+    }
+
+    // 1. Dash
+    const groundY = 295;
+    const dash = { x: 90, y: groundY - 36, w: 36, h: 36, vy: 0, gravity: 0.68, jumpPower: -12.5, jumpsUsed: 0, speed: 5.6, obstacles: [], orbs: [], spawnTimer: 0 };
+    function resetDash() {
+      runScore = 0; frameCounter = 0; dash.y = groundY - dash.h; dash.vy = 0; dash.jumpsUsed = 0; dash.speed = 5.6; dash.obstacles = []; dash.orbs = []; dash.spawnTimer = 45; updateArcadeHud();
+    }
+    function dashJump() {
+      if (gameRunning && activeGame === 'dash' && dash.jumpsUsed < 2) {
+        dash.vy = dash.jumpPower; dash.jumpsUsed += 1; playTone(440, 0.08, 'triangle', 0.07);
+      }
+    }
+    function updateDash() {
+      frameCounter += 1;
+      dash.speed = Math.min(11.5, 5.6 + frameCounter * 0.0018);
+      if (frameCounter % 6 === 0) runScore += 1;
+      dash.vy += dash.gravity; dash.y += dash.vy;
+      if (dash.y >= groundY - dash.h) { dash.y = groundY - dash.h; dash.vy = 0; dash.jumpsUsed = 0; }
+      if (--dash.spawnTimer <= 0) {
+        const obsH = Math.random() > 0.65 ? 46 : 30;
+        dash.obstacles.push({ x: canvas.width + 20, y: groundY - obsH, w: 28, h: obsH });
+        if (Math.random() > 0.35) dash.orbs.push({ x: canvas.width + 110, y: groundY - 95 - Math.random() * 55, r: 10, collected: false });
+        dash.spawnTimer = Math.floor(68 + Math.random() * 45);
+      }
+      for (let i = dash.obstacles.length - 1; i >= 0; i--) {
+        const o = dash.obstacles[i]; o.x -= dash.speed;
+        if (dash.x + 5 < o.x + o.w && dash.x + dash.w - 5 > o.x && dash.y + 4 < o.y + o.h && dash.y + dash.h - 2 > o.y) {
+          finishArcade('CYBER DASH PRO', 'Hit a laser block!'); return;
+        }
+        if (o.x + o.w < -30) dash.obstacles.splice(i, 1);
+      }
+      for (let i = dash.orbs.length - 1; i >= 0; i--) {
+        const orb = dash.orbs[i]; orb.x -= dash.speed;
+        if (!orb.collected && Math.hypot(dash.x + dash.w / 2 - orb.x, dash.y + dash.h / 2 - orb.y) < orb.r + 20) {
+          orb.collected = true; runScore += 10; playTone(740, 0.09, 'sine', 0.08);
+        }
+        if (orb.collected || orb.x < -30) dash.orbs.splice(i, 1);
+      }
+      updateArcadeHud();
+    }
+    function drawDash() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = '#0f172a'; ctx.fillRect(0, groundY, canvas.width, canvas.height - groundY);
+      ctx.strokeStyle = '#22d3ee'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(0, groundY); ctx.lineTo(canvas.width, groundY); ctx.stroke();
+      ctx.fillStyle = '#fbbf24'; ctx.fillRect(dash.x, dash.y, dash.w, dash.h);
+      dash.obstacles.forEach((o) => { ctx.fillStyle = '#f43f5e'; ctx.fillRect(o.x, o.y, o.w, o.h); });
+      dash.orbs.forEach((orb) => { ctx.beginPath(); ctx.arc(orb.x, orb.y, orb.r, 0, Math.PI * 2); ctx.fillStyle = '#fde047'; ctx.fill(); });
+    }
+
+    // 2. Astro
+    const astro = { x: canvas.width / 2 - 20, y: canvas.height - 54, w: 40, h: 34, speed: 6.5, moveLeft: false, moveRight: false, fireCooldown: 0, shieldTimer: 0, bullets: [], meteors: [], pickups: [], spawnTimer: 0 };
+    function resetAstro() {
+      runScore = 0; frameCounter = 0; astro.x = canvas.width / 2 - 20; astro.fireCooldown = 0; astro.shieldTimer = 0; astro.bullets = []; astro.meteors = []; astro.pickups = []; astro.spawnTimer = 25; updateArcadeHud();
+    }
+    function fireAstroLaser() {
+      if (gameRunning && activeGame === 'astro' && astro.fireCooldown <= 0) {
+        astro.bullets.push({ x: astro.x + astro.w / 2 - 2.5, y: astro.y - 10, w: 5, h: 14, vy: -9.5 });
+        astro.fireCooldown = 12; playTone(620, 0.06, 'sawtooth', 0.05);
+      }
+    }
+    function updateAstro() {
+      frameCounter += 1;
+      if (astro.fireCooldown > 0) astro.fireCooldown -= 1;
+      if (astro.shieldTimer > 0) astro.shieldTimer -= 1;
+      if (astro.moveLeft) astro.x -= astro.speed;
+      if (astro.moveRight) astro.x += astro.speed;
+      astro.x = Math.max(10, Math.min(canvas.width - astro.w - 10, astro.x));
+      if (--astro.spawnTimer <= 0) {
+        const r = 14 + Math.random() * 12;
+        astro.meteors.push({ x: r + 16 + Math.random() * (canvas.width - r * 2 - 32), y: -r - 10, r, vy: 2.5 + Math.random() * 2, hp: r > 21 ? 2 : 1 });
+        if (Math.random() > 0.4) astro.pickups.push({ type: Math.random() > 0.8 ? 'shield' : 'coin', x: 30 + Math.random() * (canvas.width - 60), y: -16, r: 10, vy: 2.5 });
+        astro.spawnTimer = 38;
+      }
+      for (let i = astro.bullets.length - 1; i >= 0; i--) {
+        astro.bullets[i].y += astro.bullets[i].vy;
+        if (astro.bullets[i].y < -15) astro.bullets.splice(i, 1);
+      }
+      for (let i = astro.meteors.length - 1; i >= 0; i--) {
+        const m = astro.meteors[i]; m.y += m.vy;
+        let gone = false;
+        for (let j = astro.bullets.length - 1; j >= 0; j--) {
+          const b = astro.bullets[j];
+          if (b.x + b.w > m.x - m.r && b.x < m.x + m.r && b.y < m.y + m.r && b.y + b.h > m.y - m.r) {
+            astro.bullets.splice(j, 1);
+            if (--m.hp <= 0) { runScore += 15; astro.meteors.splice(i, 1); gone = true; }
+            break;
+          }
+        }
+        if (gone) continue;
+        const cx = Math.max(astro.x, Math.min(m.x, astro.x + astro.w));
+        const cy = Math.max(astro.y, Math.min(m.y, astro.y + astro.h));
+        if (Math.hypot(m.x - cx, m.y - cy) < m.r) {
+          astro.meteors.splice(i, 1);
+          if (astro.shieldTimer > 0) { astro.shieldTimer = 0; runScore += 5; }
+          else { finishArcade('ASTRO GOLD DEFENDER', 'Meteor hit your ship!'); return; }
+        } else if (m.y - m.r > canvas.height) astro.meteors.splice(i, 1);
+      }
+      for (let i = astro.pickups.length - 1; i >= 0; i--) {
+        const p = astro.pickups[i]; p.y += p.vy;
+        const cx = Math.max(astro.x, Math.min(p.x, astro.x + astro.w));
+        const cy = Math.max(astro.y, Math.min(p.y, astro.y + astro.h));
+        if (Math.hypot(p.x - cx, p.y - cy) < p.r + 4) {
+          if (p.type === 'coin') runScore += 12;
+          else { astro.shieldTimer = 360; runScore += 8; }
+          astro.pickups.splice(i, 1);
+        } else if (p.y - p.r > canvas.height) astro.pickups.splice(i, 1);
+      }
+      updateArcadeHud();
+    }
+    function drawAstro() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = '#22d3ee'; astro.bullets.forEach((b) => ctx.fillRect(b.x, b.y, b.w, b.h));
+      astro.meteors.forEach((m) => { ctx.beginPath(); ctx.arc(m.x, m.y, m.r, 0, Math.PI * 2); ctx.fillStyle = m.hp > 1 ? '#f43f5e' : '#64748b'; ctx.fill(); });
+      astro.pickups.forEach((p) => { ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fillStyle = p.type === 'coin' ? '#fbbf24' : '#22d3ee'; ctx.fill(); });
+      ctx.beginPath(); ctx.moveTo(astro.x + astro.w / 2, astro.y); ctx.lineTo(astro.x + astro.w, astro.y + astro.h); ctx.lineTo(astro.x, astro.y + astro.h); ctx.closePath(); ctx.fillStyle = '#fbbf24'; ctx.fill();
+    }
+
+    // 3. Snake
+    const snakeCell = 20, snakeCols = Math.floor(canvas.width / snakeCell), snakeRows = Math.floor(canvas.height / snakeCell);
+    const snakeGame = { segments: [], dir: { x: 1, y: 0 }, nextDir: { x: 1, y: 0 }, orb: { x: 20, y: 8 }, stepCounter: 0, stepInterval: 6 };
+    function spawnSnakeOrb() {
+      snakeGame.orb = { x: Math.floor(Math.random() * snakeCols), y: Math.floor(Math.random() * snakeRows) };
+    }
+    function resetSnake() {
+      runScore = 0; snakeGame.stepCounter = 0; snakeGame.stepInterval = 6; snakeGame.dir = { x: 1, y: 0 }; snakeGame.nextDir = { x: 1, y: 0 };
+      snakeGame.segments = [{ x: 10, y: 8 }, { x: 9, y: 8 }, { x: 8, y: 8 }]; spawnSnakeOrb(); updateArcadeHud();
+    }
+    function setSnakeDirection(dx, dy) {
+      if (gameRunning && activeGame === 'snake' && !(dx === -snakeGame.dir.x && dy === -snakeGame.dir.y)) {
+        snakeGame.nextDir = { x: dx, y: dy };
+      }
+    }
+    function updateSnake() {
+      if (++snakeGame.stepCounter < snakeGame.stepInterval) return;
+      snakeGame.stepCounter = 0;
+      snakeGame.dir = { ...snakeGame.nextDir };
+      const next = { x: snakeGame.segments[0].x + snakeGame.dir.x, y: snakeGame.segments[0].y + snakeGame.dir.y };
+      if (next.x < 0 || next.x >= snakeCols || next.y < 0 || next.y >= snakeRows || snakeGame.segments.some((s) => s.x === next.x && s.y === next.y)) {
+        finishArcade('GOLDEN SNAKE SURGE', 'Crash!'); return;
+      }
+      snakeGame.segments.unshift(next);
+      if (next.x === snakeGame.orb.x && next.y === snakeGame.orb.y) { runScore += 15; playTone(720, 0.08, 'sine', 0.08); spawnSnakeOrb(); }
+      else snakeGame.segments.pop();
+      updateArcadeHud();
+    }
+    function drawSnake() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.beginPath(); ctx.arc(snakeGame.orb.x * snakeCell + 10, snakeGame.orb.y * snakeCell + 10, 7, 0, Math.PI * 2); ctx.fillStyle = '#fde047'; ctx.fill();
+      snakeGame.segments.forEach((s, i) => { ctx.fillStyle = i === 0 ? '#22d3ee' : '#fbbf24'; ctx.fillRect(s.x * snakeCell + 2, s.y * snakeCell + 2, snakeCell - 4, snakeCell - 4); });
+    }
+
+    // 4. Brick
+    const brickGame = { paddle: { x: canvas.width / 2 - 58, y: canvas.height - 26, w: 116, h: 12, speed: 8.5 }, moveLeft: false, moveRight: false, ball: { x: canvas.width / 2, y: canvas.height - 44, r: 8, vx: 4.5, vy: -4.8 }, bricks: [] };
+    function buildBrickWall() {
+      brickGame.bricks = [];
+      const cols = 10, rows = 4, pad = 10, top = 34, left = 32, w = Math.floor((canvas.width - left * 2 - pad * (cols - 1)) / cols), h = 20;
+      const colors = ['#fbbf24', '#22d3ee', '#10b981', '#f43f5e'];
+      for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) brickGame.bricks.push({ x: left + c * (w + pad), y: top + r * (h + pad), w, h, color: colors[r], pts: (rows - r) * 5 + 5, alive: true });
+    }
+    function resetBrick() {
+      runScore = 0; brickGame.paddle.x = canvas.width / 2 - 58; brickGame.ball = { x: canvas.width / 2, y: canvas.height - 46, r: 8, vx: 4.6, vy: -4.9 }; buildBrickWall(); updateArcadeHud();
+    }
+    function updateBrick() {
+      const p = brickGame.paddle, b = brickGame.ball;
+      if (brickGame.moveLeft) p.x -= p.speed;
+      if (brickGame.moveRight) p.x += p.speed;
+      p.x = Math.max(8, Math.min(canvas.width - p.w - 8, p.x));
+      b.x += b.vx; b.y += b.vy;
+      if (b.x - b.r <= 0 || b.x + b.r >= canvas.width) b.vx = -b.vx;
+      if (b.y - b.r <= 0) b.vy = Math.abs(b.vy);
+      if (b.vy > 0 && b.y + b.r >= p.y && b.y - b.r <= p.y + p.h && b.x >= p.x && b.x <= p.x + p.w) {
+        b.vy = -Math.abs(b.vy); b.vx += ((b.x - (p.x + p.w / 2)) / (p.w / 2)) * 2.2; playTone(480, 0.06, 'triangle', 0.06);
+      }
+      let aliveCount = 0;
+      for (const br of brickGame.bricks) {
+        if (!br.alive) continue;
+        aliveCount += 1;
+        if (b.x + b.r > br.x && b.x - b.r < br.x + br.w && b.y + b.r > br.y && b.y - b.r < br.y + br.h) {
+          br.alive = false; aliveCount -= 1; runScore += br.pts; b.vy = -b.vy; playTone(680, 0.07, 'sine', 0.07); break;
+        }
+      }
+      if (aliveCount === 0) { runScore += 40; buildBrickWall(); }
+      if (b.y - b.r > canvas.height) { finishArcade('GOLDEN BRICK BREAKER', 'Ball dropped!'); return; }
+      updateArcadeHud();
+    }
+    function drawBrick() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      brickGame.bricks.forEach((br) => { if (br.alive) { ctx.fillStyle = br.color; ctx.fillRect(br.x, br.y, br.w, br.h); } });
+      ctx.fillStyle = '#22d3ee'; ctx.fillRect(brickGame.paddle.x, brickGame.paddle.y, brickGame.paddle.w, brickGame.paddle.h);
+      ctx.beginPath(); ctx.arc(brickGame.ball.x, brickGame.ball.y, brickGame.ball.r, 0, Math.PI * 2); ctx.fillStyle = '#fbbf24'; ctx.fill();
+    }
+
+    // 5. Flier
+    const flierGame = { x: 130, y: 165, r: 15, vy: 0, gravity: 0.42, lift: -7.8, speed: 4.2, gates: [], gems: [], spawnTimer: 0 };
+    function resetFlier() { runScore = 0; flierGame.y = 165; flierGame.vy = 0; flierGame.gates = []; flierGame.gems = []; flierGame.spawnTimer = 35; updateArcadeHud(); }
+    function flierThrust() { if (gameRunning && activeGame === 'flier') { flierGame.vy = flierGame.lift; playTone(460, 0.07, 'triangle', 0.07); } }
+    function updateFlier() {
+      flierGame.vy += flierGame.gravity; flierGame.y += flierGame.vy;
+      if (flierGame.y - flierGame.r < 0 || flierGame.y + flierGame.r > canvas.height) { finishArcade('SKY SOVEREIGN FLIER', 'Out of bounds!'); return; }
+      if (--flierGame.spawnTimer <= 0) {
+        const gapH = 116, topH = Math.floor(36 + Math.random() * (canvas.height - gapH - 72)), gx = canvas.width + 20;
+        flierGame.gates.push({ x: gx, w: 44, topH, gapY: topH + gapH, passed: false });
+        flierGame.gems.push({ x: gx + 22, y: topH + gapH / 2, r: 9, collected: false });
+        flierGame.spawnTimer = 86;
+      }
+      for (let i = flierGame.gates.length - 1; i >= 0; i--) {
+        const g = flierGame.gates[i]; g.x -= flierGame.speed;
+        if (flierGame.x + flierGame.r > g.x && flierGame.x - flierGame.r < g.x + g.w && (flierGame.y - flierGame.r < g.topH || flierGame.y + flierGame.r > g.gapY)) {
+          finishArcade('SKY SOVEREIGN FLIER', 'Hit plasma barrier!'); return;
+        }
+        if (!g.passed && g.x + g.w < flierGame.x) { g.passed = true; runScore += 10; }
+        if (g.x + g.w < -30) flierGame.gates.splice(i, 1);
+      }
+      for (let i = flierGame.gems.length - 1; i >= 0; i--) {
+        const gm = flierGame.gems[i]; gm.x -= flierGame.speed;
+        if (!gm.collected && Math.hypot(flierGame.x - gm.x, flierGame.y - gm.y) < flierGame.r + gm.r + 4) { gm.collected = true; runScore += 8; }
+        if (gm.collected || gm.x < -30) flierGame.gems.splice(i, 1);
+      }
+      updateArcadeHud();
+    }
+    function drawFlier() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      flierGame.gates.forEach((g) => { ctx.fillStyle = '#f43f5e'; ctx.fillRect(g.x, 0, g.w, g.topH); ctx.fillRect(g.x, g.gapY, g.w, canvas.height - g.gapY); });
+      flierGame.gems.forEach((gm) => { ctx.beginPath(); ctx.arc(gm.x, gm.y, gm.r, 0, Math.PI * 2); ctx.fillStyle = '#22d3ee'; ctx.fill(); });
+      ctx.beginPath(); ctx.arc(flierGame.x, flierGame.y, flierGame.r, 0, Math.PI * 2); ctx.fillStyle = '#fbbf24'; ctx.fill();
+    }
+
+    // 6. Target
+    const targetGame = { framesLeft: 25 * 60, targets: [], spawnTimer: 0 };
+    function spawnNeonTarget() {
+      const isGold = Math.random() > 0.32, r = isGold ? 22 : 18;
+      targetGame.targets.push({ x: r + 24 + Math.random() * (canvas.width - r * 2 - 48), y: r + 28 + Math.random() * (canvas.height - r * 2 - 56), r, isGold, life: 140 });
+    }
+    function resetTarget() { runScore = 0; targetGame.framesLeft = 25 * 60; targetGame.targets = []; targetGame.spawnTimer = 0; spawnNeonTarget(); spawnNeonTarget(); updateArcadeHud(); }
+    function handleTargetTap(clientX, clientY) {
+      if (!gameRunning || activeGame !== 'target') return;
+      const rect = canvas.getBoundingClientRect();
+      const px = ((clientX - rect.left) / rect.width) * canvas.width, py = ((clientY - rect.top) / rect.height) * canvas.height;
+      for (let i = targetGame.targets.length - 1; i >= 0; i--) {
+        const t = targetGame.targets[i];
+        if (Math.hypot(px - t.x, py - t.y) <= t.r + 8) {
+          targetGame.targets.splice(i, 1);
+          runScore += t.isGold ? 15 : -10;
+          if (runScore < 0) runScore = 0;
+          if (targetGame.targets.length < 2) spawnNeonTarget();
+          updateArcadeHud(); return;
+        }
+      }
+    }
+    function updateTarget() {
+      if (--targetGame.framesLeft <= 0) { finishArcade('NEON TARGET BLASTER', 'Time finished!'); return; }
+      if (--targetGame.spawnTimer <= 0 && targetGame.targets.length < 5) { spawnNeonTarget(); targetGame.spawnTimer = 34; }
+      for (let i = targetGame.targets.length - 1; i >= 0; i--) if (--targetGame.targets[i].life <= 0) targetGame.targets.splice(i, 1);
+      updateArcadeHud();
+    }
+    function drawTarget() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      targetGame.targets.forEach((t) => { ctx.beginPath(); ctx.arc(t.x, t.y, t.r, 0, Math.PI * 2); ctx.fillStyle = t.isGold ? '#fbbf24' : '#f43f5e'; ctx.fill(); });
+    }
+
+    function arcadeLoop() {
+      if (!gameRunning) return;
+      if (activeGame === 'dash') { updateDash(); drawDash(); }
+      else if (activeGame === 'astro') { updateAstro(); drawAstro(); }
+      else if (activeGame === 'snake') { updateSnake(); drawSnake(); }
+      else if (activeGame === 'brick') { updateBrick(); drawBrick(); }
+      else if (activeGame === 'flier') { updateFlier(); drawFlier(); }
+      else { updateTarget(); drawTarget(); }
+      if (gameRunning) animationFrameId = requestAnimationFrame(arcadeLoop);
+    }
+
+    function startArcade() {
+      if (animationFrameId) cancelAnimationFrame(animationFrameId);
+      overlay.style.display = 'none';
+      gameRunning = true;
+      if (activeGame === 'dash') resetDash();
+      else if (activeGame === 'astro') resetAstro();
+      else if (activeGame === 'snake') resetSnake();
+      else if (activeGame === 'brick') resetBrick();
+      else if (activeGame === 'flier') resetFlier();
+      else resetTarget();
+      arcadeLoop();
+    }
+
+    function finishArcade(title, reason) {
+      gameRunning = false;
+      if (animationFrameId) cancelAnimationFrame(animationFrameId);
+      const total = runScore + bonusPoints;
+      if (activeGame === 'dash' && total > bestDash) { bestDash = total; localStorage.setItem(KEYS.bestDash, String(bestDash)); }
+      else if (activeGame === 'astro' && total > bestAstro) { bestAstro = total; localStorage.setItem(KEYS.bestAstro, String(bestAstro)); }
+      else if (activeGame === 'snake' && total > bestSnake) { bestSnake = total; localStorage.setItem(KEYS.bestSnake, String(bestSnake)); }
+      else if (activeGame === 'brick' && total > bestBrick) { bestBrick = total; localStorage.setItem(KEYS.bestBrick, String(bestBrick)); }
+      else if (activeGame === 'flier' && total > bestFlier) { bestFlier = total; localStorage.setItem(KEYS.bestFlier, String(bestFlier)); }
+      else if (activeGame === 'target' && total > bestTarget) { bestTarget = total; localStorage.setItem(KEYS.bestTarget, String(bestTarget)); }
+      updateArcadeHud();
+      overlayTitle.textContent = title;
+      overlayDesc.textContent = `${reason} Final Score: ${total}`;
+      playBtn.textContent = 'PLAY AGAIN';
+      overlay.style.display = 'flex';
+    }
+
+    function switchGame(mode) {
+      activeGame = mode; gameRunning = false;
+      if (animationFrameId) cancelAnimationFrame(animationFrameId);
+      [selectDashBtn, selectAstroBtn, selectSnakeBtn, selectBrickBtn, selectFlierBtn, selectTargetBtn].forEach((b) => b.classList.remove('active'));
+      astroControls.style.display = mode === 'astro' ? 'flex' : 'none';
+      snakeControls.style.display = mode === 'snake' ? 'flex' : 'none';
+      brickControls.style.display = mode === 'brick' ? 'flex' : 'none';
+      flierControls.style.display = mode === 'flier' ? 'flex' : 'none';
+      if (mode === 'dash') { selectDashBtn.classList.add('active'); overlayTitle.textContent = 'CYBER DASH PRO'; overlayDesc.textContent = 'Press SPACE or tap to jump & double jump!'; drawDash(); }
+      else if (mode === 'astro') { selectAstroBtn.classList.add('active'); overlayTitle.textContent = 'ASTRO GOLD DEFENDER'; overlayDesc.textContent = 'Move & fire lasers to blast meteors!'; drawAstro(); }
+      else if (mode === 'snake') { selectSnakeBtn.classList.add('active'); overlayTitle.textContent = 'GOLDEN SNAKE SURGE'; overlayDesc.textContent = 'Eat golden orbs & avoid walls/tail!'; drawSnake(); }
+      else if (mode === 'brick') { selectBrickBtn.classList.add('active'); overlayTitle.textContent = 'GOLDEN BRICK BREAKER'; overlayDesc.textContent = 'Bounce the ball to clear all bricks!'; buildBrickWall(); drawBrick(); }
+      else if (mode === 'flier') { selectFlierBtn.classList.add('active'); overlayTitle.textContent = 'SKY SOVEREIGN FLIER'; overlayDesc.textContent = 'Tap or press SPACE to fly through gates!'; drawFlier(); }
+      else { selectTargetBtn.classList.add('active'); overlayTitle.textContent = 'NEON TARGET BLASTER'; overlayDesc.textContent = 'Tap gold targets before timer runs out!'; drawTarget(); }
+      runScore = 0; updateArcadeHud();
+      playBtn.textContent = 'START GAME'; overlay.style.display = 'flex';
+    }
+
+    selectDashBtn.addEventListener('click', () => switchGame('dash'));
+    selectAstroBtn.addEventListener('click', () => switchGame('astro'));
+    selectSnakeBtn.addEventListener('click', () => switchGame('snake'));
+    selectBrickBtn.addEventListener('click', () => switchGame('brick'));
+    selectFlierBtn.addEventListener('click', () => switchGame('flier'));
+    selectTargetBtn.addEventListener('click', () => switchGame('target'));
+    playBtn.addEventListener('click', startArcade);
+
+    canvas.addEventListener('pointerdown', (e) => {
+      if (activeGame === 'dash') dashJump();
+      else if (activeGame === 'flier') flierThrust();
+      else if (activeGame === 'target') handleTargetTap(e.clientX, e.clientY);
+      else if (activeGame === 'brick' && gameRunning) {
+        const rect = canvas.getBoundingClientRect();
+        brickGame.paddle.x = Math.max(8, Math.min(canvas.width - brickGame.paddle.w - 8, ((e.clientX - rect.left) / rect.width) * canvas.width - brickGame.paddle.w / 2));
+      }
+    });
+
+    window.addEventListener('keydown', (e) => {
+      if (activeGame === 'dash' && (e.code === 'Space' || e.code === 'ArrowUp')) { e.preventDefault(); if (!gameRunning) startArcade(); else dashJump(); }
+      else if (activeGame === 'astro') {
+        if (e.code === 'ArrowLeft' || e.code === 'KeyA') astro.moveLeft = true;
+        if (e.code === 'ArrowRight' || e.code === 'KeyD') astro.moveRight = true;
+        if (e.code === 'Space') { e.preventDefault(); if (!gameRunning) startArcade(); else fireAstroLaser(); }
+      } else if (activeGame === 'snake') {
+        if (e.code === 'ArrowUp' || e.code === 'KeyW') { e.preventDefault(); setSnakeDirection(0, -1); }
+        if (e.code === 'ArrowDown' || e.code === 'KeyS') { e.preventDefault(); setSnakeDirection(0, 1); }
+        if (e.code === 'ArrowLeft' || e.code === 'KeyA') { e.preventDefault(); setSnakeDirection(-1, 0); }
+        if (e.code === 'ArrowRight' || e.code === 'KeyD') { e.preventDefault(); setSnakeDirection(1, 0); }
+      } else if (activeGame === 'brick') {
+        if (e.code === 'ArrowLeft' || e.code === 'KeyA') brickGame.moveLeft = true;
+        if (e.code === 'ArrowRight' || e.code === 'KeyD') brickGame.moveRight = true;
+      } else if (activeGame === 'flier' && (e.code === 'Space' || e.code === 'ArrowUp')) { e.preventDefault(); if (!gameRunning) startArcade(); else flierThrust(); }
+    });
+
+    window.addEventListener('keyup', (e) => {
+      if (e.code === 'ArrowLeft' || e.code === 'KeyA') { astro.moveLeft = false; brickGame.moveLeft = false; }
+      if (e.code === 'ArrowRight' || e.code === 'KeyD') { astro.moveRight = false; brickGame.moveRight = false; }
+    });
+
+    document.getElementById('leftBtn').addEventListener('pointerdown', () => (astro.moveLeft = true));
+    document.getElementById('leftBtn').addEventListener('pointerup', () => (astro.moveLeft = false));
+    document.getElementById('rightBtn').addEventListener('pointerdown', () => (astro.moveRight = true));
+    document.getElementById('rightBtn').addEventListener('pointerup', () => (astro.moveRight = false));
+    document.getElementById('fireBtn').addEventListener('pointerdown', fireAstroLaser);
+    document.getElementById('snakeUpBtn').addEventListener('pointerdown', () => setSnakeDirection(0, -1));
+    document.getElementById('snakeDownBtn').addEventListener('pointerdown', () => setSnakeDirection(0, 1));
+    document.getElementById('snakeLeftBtn').addEventListener('pointerdown', () => setSnakeDirection(-1, 0));
+    document.getElementById('snakeRightBtn').addEventListener('pointerdown', () => setSnakeDirection(1, 0));
+    document.getElementById('brickLeftBtn').addEventListener('pointerdown', () => (brickGame.moveLeft = true));
+    document.getElementById('brickLeftBtn').addEventListener('pointerup', () => (brickGame.moveLeft = false));
+    document.getElementById('brickRightBtn').addEventListener('pointerdown', () => (brickGame.moveRight = true));
+    document.getElementById('brickRightBtn').addEventListener('pointerup', () => (brickGame.moveRight = false));
+    document.getElementById('flierThrustBtn').addEventListener('pointerdown', flierThrust);
+
+    // Daily & Invite
+    const dailyClaimBtn = document.getElementById('dailyClaimBtn');
+    const streakCountEl = document.getElementById('streakCountEl');
+    function updateDailyUI() {
+      const lastTs = parseInt(localStorage.getItem(KEYS.dailyLast) || '0', 10) || 0;
+      const streak = parseInt(localStorage.getItem(KEYS.dailyStreak) || '0', 10) || 0;
+      streakCountEl.textContent = String(streak);
+      const dayMs = 86400000;
+      if (lastTs > 0 && Date.now() - lastTs < dayMs) {
+        dailyClaimBtn.disabled = true;
+        dailyClaimBtn.textContent = 'Claimed Today';
+      } else {
+        dailyClaimBtn.disabled = false;
+        dailyClaimBtn.textContent = 'Claim +25 PTS';
+      }
+    }
+    dailyClaimBtn.addEventListener('click', () => {
+      const lastTs = parseInt(localStorage.getItem(KEYS.dailyLast) || '0', 10) || 0;
+      let streak = parseInt(localStorage.getItem(KEYS.dailyStreak) || '0', 10) || 0;
+      const dayMs = 86400000;
+      if (lastTs > 0 && Date.now() - lastTs < dayMs) return;
+      streak = lastTs > 0 && Date.now() - lastTs < dayMs * 2 ? streak + 1 : 1;
+      bonusPoints += 25;
+      localStorage.setItem(KEYS.dailyLast, String(Date.now()));
+      localStorage.setItem(KEYS.dailyStreak, String(streak));
+      localStorage.setItem(KEYS.bonus, String(bonusPoints));
+      updateDailyUI();
+      updateArcadeHud();
+    });
+
+    function initInvite() {
+      let code = localStorage.getItem(KEYS.myCode);
+      if (!code) {
+        code = `SCT-${Math.floor(1000 + Math.random() * 9000)}`;
+        localStorage.setItem(KEYS.myCode, code);
+      }
+      document.getElementById('myCodeEl').textContent = code;
+    }
+    function copyInviteCode() {
+      const code = document.getElementById('myCodeEl').textContent;
+      navigator.clipboard?.writeText(code);
+      document.getElementById('copyFeedback').textContent = `Copied: ${code}`;
+    }
+    function applyInviteCode() {
+      const val = document.getElementById('refInput').value.trim().toUpperCase();
+      const fb = document.getElementById('claimFeedback');
+      if (!val || val === localStorage.getItem(KEYS.myCode) || localStorage.getItem(KEYS.claimed)) {
+        fb.textContent = 'Invalid or already claimed invite code.';
+        return;
+      }
+      bonusPoints += 50;
+      localStorage.setItem(KEYS.bonus, String(bonusPoints));
+      localStorage.setItem(KEYS.claimed, val);
+      fb.textContent = '+50 bonus points applied!';
+      updateArcadeHud();
+    }
+
+    // Init all
+    renderBalances();
+    renderLedger();
+    initInvite();
+    updateDailyUI();
+    syncSoundButton();
+    updateArcadeHud();
+    drawDash();
+  </script>
+</body>
+</html>
+<!DOCTYPE html>
+<html lang="en">
+<head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0"
     <title>SCT HelpChain International | Global Command Center</title>
